@@ -1,5 +1,5 @@
 // King Yazboz · © 2026 Senova Games — çevrimdışı çalışma
-const V = 'king-yazboz-1.5';
+const V = 'king-yazboz-1.6';
 const FONTS = 'king-yazboz-fonts';
 const CORE = ['./', './index.html', './manifest.webmanifest',
   './assets/senova-splash.jpg', './assets/senova-mark.jpg',

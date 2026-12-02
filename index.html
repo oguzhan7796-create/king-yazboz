@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- King Yazboz 1.5 · © 2026 Senova Games -->
+<!-- King Yazboz 1.6 · © 2026 Senova Games -->
 <html lang="tr">
 <head>
 <meta charset="utf-8">
@@ -103,6 +103,15 @@ p{margin:0}
   background:var(--panel-2);color:var(--gold);display:grid;place-items:center;cursor:pointer;
 }
 .iconbtn:active{transform:translateY(1px)}
+
+/* canlı durum */
+.live{display:flex;align-items:center;justify-content:center;gap:9px;margin-block:-3px;font-size:13.5px;font-weight:700;line-height:1.3;color:var(--ivory)}
+.live:empty{display:none}
+.live i{width:9px;height:9px;border-radius:50%;background:#FF4D63;animation:nabiz 1.8s ease-out infinite}
+.live.bekle{color:var(--amber)} .live.bekle i{background:var(--amber);animation:none}
+.live.kapali{color:var(--text-2)} .live.kapali i{background:var(--text-3);animation:none}
+.live.bitti i{background:var(--gold);animation:none}
+@keyframes nabiz{0%{box-shadow:0 0 0 0 rgba(255,77,99,.65)}75%,100%{box-shadow:0 0 0 9px rgba(255,77,99,0)}}
 
 /* score plaques */
 .strip{
@@ -215,6 +224,9 @@ h2{font-family:var(--font-display);font-size:24px;font-weight:700;line-height:1.
 .pips{display:inline-flex;gap:5px;padding-left:1px}
 .pips i{width:7px;height:7px;transform:rotate(45deg);background:var(--gold-grad)}
 .pips i.o{background:none;box-shadow:inset 0 0 0 1px rgba(227,191,107,.45)}
+.g.now{cursor:default;min-height:104px;padding-inline:20px 26px}
+.g.now .t{font-size:27px}
+.g.now .art{transform:scale(1.35);transform-origin:right center}
 /* küçük iskambil kâğıtları */
 .art{display:flex;align-items:center;flex:none}
 .mc{
@@ -315,8 +327,9 @@ h2{font-family:var(--font-display);font-size:24px;font-weight:700;line-height:1.
 .yt th:first-child,.yt td:first-child{text-align:left;padding-left:13px}
 .yt th:last-child,.yt td:last-child{padding-right:13px}
 .yt thead th{font-size:13px;font-weight:800;color:var(--ivory);max-width:88px;overflow:hidden;text-overflow:ellipsis;border-bottom-color:var(--rim)}
-.yt tbody tr{cursor:pointer;transition:background .12s}
-.yt tbody tr:hover{background:rgba(255,255,255,.03)}
+.yt tbody tr{transition:background .12s}
+.yt tbody tr[data-act]{cursor:pointer}
+.yt tbody tr[data-act]:hover{background:rgba(255,255,255,.03)}
 .yt tbody tr.editing{background:rgba(227,191,107,.10)}
 .yt td{font-weight:700}
 .yt .z{color:var(--text-3);font-weight:500}
@@ -431,7 +444,7 @@ a.btn{text-decoration:none}
 .toast.bad{background:#4A1621;border-color:rgba(255,125,141,.55);color:#FFD9DE}
 
 @media (prefers-reduced-motion: reduce){
-  .shake{animation:none}
+  .shake,.live i{animation:none}
   .splash.in img{animation-duration:.01s}
   *{scroll-behavior:auto!important;transition:none!important}
 }
@@ -510,7 +523,7 @@ const GIZLI = '<span class="hid" role="img" aria-label="Gizli"><i></i><i></i><i>
 const DEFAULT_NAMES = ['Baba','Ali','Tosko','Maymun'];
 const KEY = 'king-yazboz-v1';
 const MARK = 'assets/senova-mark.jpg';
-const VERSION = '1.5';
+const VERSION = '1.6';
 const APP_URL = 'https://oguzhan7796-create.github.io/king-yazboz/';
 const DISMISS_KEY = 'king-yazboz-install-dismissed';
 
@@ -577,6 +590,11 @@ function saveLocal(){ try{ localStorage.setItem(KEY, JSON.stringify(state)); }ca
 let state = fresh();
 let ui = blankUi();
 let kisi = null;   // yazbozda seçili kişi, null: herkes
+/* canlı oyun durumu */
+let kimlik = null, canli = null, yerel = null;            // bu cihaz, sunucudaki oyun, izlerken saklanan kendi oyunumuz
+let izleme = false, ayri = false;                         // izliyor mu, kendi oyununa mı ayrıldı
+let akis = null, akisZaman = null, ilkMesaj = true, kopuk = false, kopukZaman = null;
+let bekleyen = false, yolda = false, sirada = false, hatali = false, tekrarZaman = null;
 function blankUi(){ return {pick:null, counts:[0,0,0,0], rifki:null, edit:null, sheet:null, last:null, showTotals:false}; }
 
 /* ---------- hesaplar ---------- */
@@ -664,7 +682,7 @@ function header(meta){
       <div><h1 class="brand gold-text" lang="en">King Yazboz</h1><div class="meta">${meta}</div></div>
     </div>
     <button class="iconbtn" data-act="menu" aria-label="Ayarlar">${ICON.gear}</button>
-  </header>`;
+  </header>${canliHtml()}`;
 }
 function installBar(){
   if(isStandalone() || installDismissed()) return '';
@@ -677,7 +695,7 @@ function installBar(){
 }
 function undoBtn(){
   const p = part();
-  const can = state.phase==='playing' && p && (p.hands.length>0 || state.parts.length>1);
+  const can = !izleme && state.phase==='playing' && p && (p.hands.length>0 || state.parts.length>1);
   return can ? `<button class="linkbtn undo" data-act="ask-undo">${ICON.undo}Geri al</button>` : '';
 }
 function credit(){
@@ -753,7 +771,7 @@ function renderGame(){
   const meta = done ? `${no}. part bitti` : `${no}. part · ${n+1}. el / 20`;
   let main;
   if(ui.edit!==null) main = renderEntry(ui.edit);
-  else if(!done) main = renderEntry(n);
+  else if(!done) main = izleme ? renderWatch(p, n) : renderEntry(n);
   else main = renderPartEnd();
   return `${header(meta)}
     ${installBar()}
@@ -763,6 +781,16 @@ function renderGame(){
     ${!done ? renderLeft(p) : ''}
     ${renderHistory(p)}
     ${credit()}`;
+}
+
+/* izleyen ekran: sırada kim var, ne seçti */
+function renderWatch(p, n){
+  const by = chooserOf(p, n), u = usage(p, -1), g = canli && canli.secim ? G[canli.secim] : null;
+  return `<section class="card" id="entry">
+    <div><div class="eyebrow">${n+1}. el</div><h2>${nm(by)} ${g ? 'seçti' : 'seçiyor'}</h2></div>
+    <div class="rights">${tokens(u.koz[by], u.ceza[by], true)}</div>
+    ${g ? `<div class="g now ${g.tur}"><span class="tx"><span class="t">${g.ad}</span></span>${ART[g.k]}</div>` : ''}
+  </section>`;
 }
 
 function renderEntry(idx){
@@ -866,7 +894,7 @@ function renderHistory(p){
   if(kisi!==null) return head + renderFilter() + renderPerson(p, kisi, open);
   const rows = p.hands.map((h,i) => {
     const pts = handPoints(h), g = G[h.g];
-    return `<tr data-act="edit" data-i="${i}" class="${ui.edit===i?'editing':''}">
+    return `<tr ${izleme ? '' : `data-act="edit" data-i="${i}"`} class="${ui.edit===i?'editing':''}">
       <td><div class="gcell"><span class="hn">${i+1}</span><span class="gtx"><span class="gn ${g.tur}">${g.ad}</span><span class="by">${nm(h.by)}</span></span></div></td>
       ${state.seats.map(pid => `<td class="${sgn(pts[pid])}">${pts[pid]===0 ? '<span class="z">0</span>' : fmt(pts[pid])}</td>`).join('')}
     </tr>`;
@@ -890,9 +918,9 @@ function renderPartEnd(){
     <div class="entry-head"><div><div class="eyebrow">${no}. part bitti</div><h2>${title}</h2></div>${undoBtn()}</div>
     <ol class="rank">${rows}</ol>
     <div class="actions">
-      <button class="btn primary block" data-act="next-part">Devam et: ${no+1}. part</button>
+      ${izleme ? '' : `<button class="btn primary block" data-act="next-part">Devam et: ${no+1}. part</button>`}
       <p class="next-note">${no+1}. partı ${nm(nextSeat(p.starter))} başlatır</p>
-      <button class="btn ghost block" data-act="finish">Oyunu bitir</button>
+      ${izleme ? '' : '<button class="btn ghost block" data-act="finish">Oyunu bitir</button>'}
     </div>
   </section>`;
 }
@@ -902,7 +930,7 @@ function renderFinal(){
   const lastIncomplete = part() && part().hands.length<HANDS;
   if(!s.count){
     return `${header('Oyun')}<section class="card result"><h2>Henüz biten part yok</h2>
-      <button class="btn primary block" data-act="resume">Oyuna dön</button></section>${credit()}`;
+      ${izleme ? '' : '<button class="btn primary block" data-act="resume">Oyuna dön</button>'}</section>${credit()}`;
   }
   const winners = s.ids.filter(pid => s.place[pid]===1);
   const maxPlace = Math.max(...s.ids.map(pid => s.place[pid]));
@@ -937,8 +965,10 @@ function renderFinal(){
     <tfoot><tr><td>Toplam</td>${state.seats.map(pid => `<td>${fmtP(s.pts[pid])}</td>`).join('')}</tr></tfoot>
   </table></div>
   <div class="actions">
-    <button class="btn ghost block" data-act="resume">${lastIncomplete ? 'Yarım parta dön' : 'Bir part daha oyna'}</button>
-    <button class="btn primary block" data-act="ask-new">Yeni oyun</button>
+    ${izleme
+      ? `<button class="btn primary block" data-act="izle-yeni">${kendiOyunu() ? 'Kendi oyunuma dön' : 'Yeni oyun'}</button>`
+      : `<button class="btn ghost block" data-act="resume">${lastIncomplete ? 'Yarım parta dön' : 'Bir part daha oyna'}</button>
+    <button class="btn primary block" data-act="ask-new">Yeni oyun</button>`}
   </div>
   ${credit()}`;
 }
@@ -961,7 +991,17 @@ function renderSheet(){
     else { const b = host.querySelector('.panel button'); if(b) b.focus({preventScroll:true}); }
   }
 }
+function watchMenuHtml(){
+  const bos = canli && canli.acik && Date.now()-canli.zaman > DEVIR_MS;
+  return `<h2 id="sheet-title">Ayarlar</h2>
+    ${bos ? '<button class="mi" data-act="ask-devral"><span class="mt">Düzenlemeyi devral</span><span class="md">Başlatan telefondan 15 dakikadır haber yok</span></button>' : ''}
+    ${kendiOyunu() ? '<button class="mi" data-act="kendi-oyun"><span class="mt">Kendi oyunuma dön</span><span class="md">Bu telefonda yarım kalan oyun</span></button>' : ''}
+    <button class="mi" data-act="install"><span class="mt">Telefona yükle</span><span class="md">${isStandalone() ? 'Bu cihazda yüklü' : 'iPhone ve Android'}</span></button>
+    <p class="store">Oyunu başlatan telefon düzenler · Sürüm ${VERSION}</p>
+    <button class="btn ghost block" data-act="close-sheet">Kapat</button>`;
+}
 function menuHtml(){
+  if(izleme) return watchMenuHtml();
   const playing = state.phase==='playing', p = part();
   const last = p && p.hands[p.hands.length-1];
   const canUndo = playing && p && (p.hands.length>0 || state.parts.length>1);
@@ -970,6 +1010,7 @@ function menuHtml(){
   const store = cloudSaved ? 'Skorlar bu cihazda ve hesabında saklanıyor' : 'Skorlar bu cihazda saklanıyor';
   return `<h2 id="sheet-title">Ayarlar</h2>
     ${playing ? `<button class="mi" data-act="ask-undo" ${canUndo?'':'disabled'}><span class="mt">Son eli geri al</span><span class="md">${undoDesc}</span></button>` : ''}
+    ${ayri && canli && canli.acik ? '<button class="mi" data-act="canliya-don"><span class="mt">Canlı oyunu izle</span><span class="md">Başka bir telefonda oyun açık</span></button>' : ''}
     <button class="mi" data-act="rename"><span class="mt">İsimleri değiştir</span><span class="md">${state.seats.map(nm).join(', ')}</span></button>
     ${playing ? `<button class="mi" data-act="ask-finish" ${cc?'':'disabled'}><span class="mt">Oyunu bitir</span><span class="md">${cc ? `${cc} part bitti` : 'Henüz biten part yok'}</span></button>` : ''}
     ${state.phase!=='setup' ? `<button class="mi" data-act="ask-new"><span class="mt">Yeni oyun</span><span class="md">Skorlar silinir, isimler kalır</span></button>` : ''}
@@ -1020,7 +1061,7 @@ function namesHtml(){
 }
 
 /* ---------- işlemler ---------- */
-function commit(){ state.updatedAt = Date.now(); saveLocal(); afterSave(); render(); }
+function commit(){ if(izleme) return; state.updatedAt = Date.now(); saveLocal(); afterSave(); render(); }
 function scrollTop(){ try{ window.scrollTo({top:0}); }catch(e){} }
 function scrollToEntry(){
   const el = $('#entry'); if(!el) return;
@@ -1073,13 +1114,14 @@ const A = {
   'rename'(el,p){ ui.sheet = {type:'names', focus:p}; render(); },
   'start'(){
     const st = state.setupStarter ?? state.seats[0];
-    state.parts = [{starter:st, hands:[]}]; state.phase = 'playing'; ui = blankUi(); kisi = null; commit(); scrollTop();
+    state.parts = [{starter:st, hands:[]}]; state.phase = 'playing'; state.id = yeniId(); ui = blankUi(); kisi = null; commit(); scrollTop();
     toast(`Oyun başladı. İlk eli ${state.names[st]} seçiyor`);
   },
   'pick'(el){
     const k = el.dataset.g; ui.pick = k; ui.rifki = null; ui.counts = [0,0,0,0];
     if(ui.edit!==null){ const h = part().hands[ui.edit]; if(h && h.g===k){ if(k==='rifki') ui.rifki = h.c.indexOf(1); else ui.counts = h.c.slice(); } }
     render();
+    secimBildir();
     const first = $('#cnt-'+state.seats[0]); if(first && window.matchMedia && matchMedia('(hover:hover)').matches) first.focus();
   },
   'filter'(el,p){
@@ -1088,14 +1130,14 @@ const A = {
     const seg = $('.seg'); if(seg) window.scrollBy(0, seg.getBoundingClientRect().top - once);
   },
   'toggle-totals'(){ ui.showTotals = !ui.showTotals; render(); },
-  'unpick'(){ ui.pick = null; render(); },
+  'unpick'(){ ui.pick = null; render(); secimBildir(); },
   'inc'(el,p){ const g = G[ui.pick]; if(g && sumOf(ui.counts)<g.toplam){ ui.counts[p]++; ui.last = p; render(); } },
   'dec'(el,p){ if(ui.counts[p]>0){ ui.counts[p]--; ui.last = p; render(); } },
   'fill'(el,p){ const g = G[ui.pick]; const rem = g ? g.toplam - sumOf(ui.counts) : 0; if(rem>0){ ui.counts[p] += rem; ui.last = p; render(); } },
   'rifki'(el,p){ ui.rifki = p; render(); },
   'save'(){ saveHand(); },
   'edit'(el,p,i){ if(state.phase==='playing') startEdit(i); },
-  'cancel-edit'(){ ui = blankUi(); render(); },
+  'cancel-edit'(){ ui = blankUi(); render(); secimBildir(); },
   'next-part'(){
     const prev = part(); state.parts.push({starter:nextSeat(prev.starter), hands:[]});
     ui = blankUi(); kisi = null; commit(); scrollTop();
@@ -1128,7 +1170,7 @@ const A = {
     render();
   },
   'ask-new'(){
-    ui.sheet = {type:'confirm', title:'Yeni oyun başlasın mı?', body:'Şimdiki skorlar silinir. İsimler ve oturma sırası kalır.', yes:'Yeni oyun', act:'do-new', danger:true};
+    ui.sheet = {type:'confirm', title:'Yeni oyun başlasın mı?', body:'Şimdiki skorlar silinir. İsimler ve oturma sırası kalır.'+canliUyari(), yes:'Yeni oyun', act:'do-new', danger:true};
     render();
   },
   'do-new'(){
@@ -1138,10 +1180,33 @@ const A = {
     state = next; ui = blankUi(); kisi = null; commit(); scrollTop();
   },
   'ask-reset'(){
-    ui.sheet = {type:'confirm', title:'Her şey sıfırlansın mı?', body:'Tüm skorlar silinir. İsimler Baba, Ali, Tosko, Maymun ve oturma sırası ilk haline döner. Bu geri alınamaz.', yes:'Sıfırla', act:'do-reset', danger:true};
+    ui.sheet = {type:'confirm', title:'Her şey sıfırlansın mı?', body:'Tüm skorlar silinir. İsimler Baba, Ali, Tosko, Maymun ve oturma sırası ilk haline döner. Bu geri alınamaz.'+canliUyari(), yes:'Sıfırla', act:'do-reset', danger:true};
     render();
   },
   'do-reset'(){ state = fresh(); ui = blankUi(); kisi = null; commit(); scrollTop(); toast('Her şey sıfırlandı'); },
+  'izle-yeni'(){
+    if(kendiOyunu()){ izlemeyiBirak(); scrollTop(); return; }
+    const son = state, p = part(), sira = p ? nextSeat(p.starter) : son.seats[0];
+    izlemeyiBirak();
+    state = {...fresh(), names:son.names.slice(), seats:son.seats.slice(), setupStarter:sira, updatedAt:Date.now()};
+    saveLocal(); render(); scrollTop();
+  },
+  'kendi-oyun'(){ ayri = true; izlemeyiBirak(); scrollTop(); },
+  'canliya-don'(){ ayri = false; ui.sheet = null; if(canli && canli.acik) izle(); },
+  'ask-devral'(){
+    ui.sheet = {type:'confirm', title:'Düzenleme bu telefona geçsin mi?', yes:'Devral', act:'do-devral',
+      body:'Oyunu bundan sonra bu telefon düzenler, başlatan telefon izler.'+(kendiOyunu() ? ' Bu telefonda yarım kalan oyun silinir.' : '')};
+    render();
+  },
+  async 'do-devral'(){
+    ui.sheet = null; render();
+    if(!canli) return;
+    const durum = kopya(canli.durum), secim = canli.secim; durum.updatedAt = Date.now();
+    let r = 'hata';
+    try{ r = await yaz(() => ({durum, secim})); }catch(e){}
+    if(r==='tamam'){ yoneticiOl(durum, secim); toast('Artık bu telefon düzenliyor'); }
+    else toast(r==='ret' ? 'Başlatan telefon hâlâ düzenliyor' : 'Bağlantı kurulamadı', 'bad');
+  },
   'install'(){ ui.sheet = {type:'install'}; render(); },
   'install-now'(){
     if(deferredPrompt && !embedded) A['do-install']();
@@ -1168,7 +1233,7 @@ const A = {
 
 document.addEventListener('click', e => {
   const el = e.target.closest('[data-act]'); if(!el || el.disabled) return;
-  const act = A[el.dataset.act]; if(!act) return;
+  const act = A[el.dataset.act]; if(!act || (izleme && !IZLEYEN.has(el.dataset.act))) return;
   const p = el.dataset.p!==undefined ? +el.dataset.p : null;
   const i = el.dataset.i!==undefined ? +el.dataset.i : null;
   act(el, p, i);
@@ -1243,6 +1308,218 @@ function drawStars(){
 }
 let starTimer; window.addEventListener('resize', () => { clearTimeout(starTimer); starTimer = setTimeout(drawStars, 200); });
 
+/* ---------- canlı oyun ----------
+   Oyunu başlatan telefon yazar, diğer ekranlar izler.
+   Başkasının yazmasını veritabanı kuralları da engeller. */
+const CANLI_DB = 'https://king-yazboz-senova-default-rtdb.firebaseio.com/canli.json';
+const CANLI_KEY = 'AIzaSyB9-9_xhinetRpZ3whVMoXmN2l5OiFxqjs';
+const KIMLIK_KEY = 'king-yazboz-kimlik';
+const DEVIR_MS = 15*60*1000;
+/* izlerken kullanılabilen düğmeler */
+const IZLEYEN = new Set(['filter','toggle-totals','menu','close-sheet','install','install-now','install-dismiss','do-install','copy-link',
+  'izle-yeni','kendi-oyun','ask-devral','do-devral']);
+
+const kopya = o => JSON.parse(JSON.stringify(o));
+const bizim = () => !!(kimlik && canli && canli.sahip===kimlik.uid);
+const kendiOyunu = () => !!(yerel && yerel.phase==='playing' && yerel.id!==state.id);
+const canliUyari = () => bizim() && canli.acik ? ' Canlı oyun diğer ekranlarda da kapanır.' : '';
+const elSayisi = s => s.parts.reduce((n,p) => n + p.hands.length, 0);
+function yeniId(){ return Array.from(crypto.getRandomValues(new Uint8Array(8)), b => b.toString(16).padStart(2,'0')).join(''); }
+
+function canliHtml(){
+  let c = '', y = '';
+  if(izleme){
+    if(kopuk){ c = 'bekle'; y = 'Bağlantı bekleniyor'; }
+    else if(canli && canli.acik){ c = 'izle'; y = 'Canlı izliyorsun'; }
+    else { c = 'bitti'; y = 'Canlı oyun bitti'; }
+  } else if(!embedded && state.phase==='playing'){
+    if(ayri){ c = 'kapali'; y = 'Bu oyun canlı değil'; }
+    else if(kopuk || hatali){ c = 'bekle'; y = 'Bağlantı bekleniyor'; }
+    else if(bizim()){ c = 'yayin'; y = 'Canlı yayında'; }
+  }
+  return `<div id="canli" class="live ${c}" role="status">${y ? `<i aria-hidden="true"></i>${y}` : ''}</div>`;
+}
+function canliYaz(){ const el = $('#canli'); if(el) el.outerHTML = canliHtml(); }
+
+/* sunucudan gelen veri her zaman yeniden kurulur, olduğu gibi kullanılmaz */
+function temiz(s){
+  if(!valid(s)) return null;
+  const tam = (n, en) => Math.min(en, Math.max(0, Math.trunc(Number(n)) || 0));
+  if(s.parts.some(p => p.hands.some(h => !Object.prototype.hasOwnProperty.call(G, h.g)))) return null;
+  return {
+    v:1, phase:s.phase, id:String(s.id || '').slice(0,40),
+    names:s.names.map((n,i) => String(n ?? '').trim().slice(0,14) || DEFAULT_NAMES[i]),
+    seats:s.seats.map(n => tam(n,3)), setupStarter:tam(s.setupStarter,3),
+    parts:s.parts.slice(0,200).map(p => ({starter:tam(p.starter,3), hands:p.hands.map(h => ({by:tam(h.by,3), g:h.g, c:h.c.map(n => tam(n,13))}))})),
+    updatedAt:Number(s.updatedAt) || 0,
+  };
+}
+function coz(d){
+  try{
+    if(!d || typeof d.veri!=='string') return null;
+    const v = JSON.parse(d.veri), durum = temiz(v.durum);
+    if(!durum || durum.phase==='setup') return null;
+    const secim = typeof v.secim==='string' && Object.prototype.hasOwnProperty.call(G, v.secim) ? v.secim : null;
+    return {sahip:String(d.sahip), zaman:Number(d.zaman) || 0, acik:d.acik===true, durum, secim};
+  }catch(e){ return null; }
+}
+
+function gelen(d){
+  const ilk = ilkMesaj; ilkMesaj = false;
+  canli = coz(d);
+  if(!canli){
+    ayri = false;
+    if(izleme){
+      /* kapatılan oyun bizden devralınmışsa eski kopyasına dönme, yeni oyuna geç */
+      const ayni = yerel && yerel.id && yerel.id===state.id, p = part();
+      if(ayni) yerel = {...fresh(), names:state.names.slice(), seats:state.seats.slice(), setupStarter:p ? nextSeat(p.starter) : state.seats[0], updatedAt:Date.now()};
+      izlemeyiBirak(); if(ayni) saveLocal();
+      toast('Canlı oyun kapatıldı');
+    } else canliYaz();
+  } else if(bizim()){
+    ayri = false;
+    if(izleme) yoneticiOl(canli.durum, canli.secim);
+    else if(canli.durum.updatedAt > (state.updatedAt || 0)) yoneticiOl(canli.durum, canli.secim);
+    else {
+      if(ilk && canli.secim && !ui.pick && ui.edit===null && state.phase==='playing' && part().hands.length<HANDS && canli.durum.updatedAt===state.updatedAt){ ui.pick = canli.secim; render(); }
+      if(ilk && (canli.acik || canli.durum.updatedAt < state.updatedAt)) bekleyen = true;
+      canliYaz();
+    }
+  } else if(ayri){
+    if(!canli.acik) ayri = false;
+    canliYaz();
+  } else if(canli.acik || izleme) izle();
+  else {
+    /* açık oyun yok: devralınıp bitirilen oyunumuz varsa sonucu al, hiç oynanmadıysa isimleri al */
+    if(state.phase==='playing' && state.id && state.id===canli.durum.id){ bekleyen = false; state = kopya(canli.durum); ui = blankUi(); saveLocal(); render(); }
+    else if(state.phase==='setup' && !state.updatedAt){
+      const son = canli.durum, p = son.parts[son.parts.length-1];
+      state.names = son.names.slice(); state.seats = son.seats.slice(); state.setupStarter = nextSeat(p.starter); render();
+    }
+    canliYaz();
+  }
+  if(bekleyen) gonder();
+}
+
+function izle(){
+  const yeni = !izleme, durum = kopya(canli.durum);
+  bekleyen = false;
+  if(yeni){ yerel = state; izleme = true; }
+  if(yerel && yerel.id && yerel.id===durum.id){ yerel = kopya(durum); try{ localStorage.setItem(KEY, JSON.stringify(yerel)); }catch(e){} }
+  const oyunDegisti = yeni || state.id!==durum.id || state.parts.length!==durum.parts.length;
+  if(oyunDegisti) kisi = null;
+  if(oyunDegisti || state.phase!==durum.phase || elSayisi(state)!==elSayisi(durum)){ const sheet = yeni ? null : ui.sheet; ui = blankUi(); ui.sheet = sheet; }
+  state = durum; render();
+  if(yeni){ scrollTop(); toast(canli.acik ? 'Canlı oyun açıldı' : 'Canlı oyunun sonucu'); }
+}
+function izlemeyiBirak(){ state = yerel || fresh(); yerel = null; izleme = false; ui = blankUi(); kisi = null; render(); }
+function yoneticiOl(durum, secim){
+  state = kopya(durum); yerel = null; izleme = false; ayri = false;
+  ui = blankUi(); ui.pick = state.phase==='playing' && part().hands.length<HANDS ? secim : null;
+  saveLocal(); render();
+}
+
+/* bu cihazın gizli kimliği; ilk kez oyun başlatınca alınır */
+function kimlikYaz(uid, r, t, sn){
+  kimlik = {uid, r, t, son:Date.now() + (Number(sn) || 3600)*1000};
+  try{ localStorage.setItem(KIMLIK_KEY, JSON.stringify({uid, r})); }catch(e){}
+  return t;
+}
+async function cek(url, opt){
+  const c = new AbortController(), z = setTimeout(() => c.abort(), 12000);
+  try{ return await fetch(url, {...opt, signal:c.signal, cache:'no-store'}); } finally { clearTimeout(z); }
+}
+async function jetonAl(){
+  if(kimlik && kimlik.r){
+    const r = await cek('https://securetoken.googleapis.com/v1/token?key='+CANLI_KEY, {method:'POST',
+      headers:{'Content-Type':'application/x-www-form-urlencoded'}, body:'grant_type=refresh_token&refresh_token='+encodeURIComponent(kimlik.r)});
+    if(r.ok){ const j = await r.json(); return kimlikYaz(j.user_id, j.refresh_token, j.id_token, j.expires_in); }
+    if(r.status!==400) throw new Error('kimlik');
+  }
+  const r = await cek('https://identitytoolkit.googleapis.com/v1/accounts:signUp?key='+CANLI_KEY, {method:'POST',
+    headers:{'Content-Type':'application/json'}, body:'{"returnSecureToken":true}'});
+  if(!r.ok) throw new Error('kimlik');
+  const j = await r.json(); return kimlikYaz(j.localId, j.refreshToken, j.idToken, j.expiresIn);
+}
+let jetonIsi = null;
+function jeton(zorla){
+  if(!zorla && kimlik && kimlik.t && kimlik.son > Date.now()+60000) return Promise.resolve(kimlik.t);
+  return jetonIsi || (jetonIsi = jetonAl().finally(() => { jetonIsi = null; }));
+}
+
+/* 'tamam', 'ret' (oyun başkasında) ya da 'hata' (bağlantı) */
+async function yaz(al){
+  for(let i=0;i<2;i++){
+    const t = await jeton(i>0), {durum, secim} = al(), sil = durum.phase==='setup', acik = durum.phase==='playing';
+    const r = await cek(CANLI_DB+'?auth='+encodeURIComponent(t), sil ? {method:'DELETE'} : {method:'PUT',
+      body:JSON.stringify({sahip:kimlik.uid, zaman:{'.sv':'timestamp'}, acik, veri:JSON.stringify({durum, secim})})});
+    if(r.ok){ canli = sil ? null : {sahip:kimlik.uid, zaman:Date.now(), acik, durum:kopya(durum), secim}; return 'tamam'; }
+    if(r.status!==401) return 'hata';
+    if(/permission/i.test(await r.text())) return 'ret';
+  }
+  return 'hata';
+}
+/* her kayıttan sonra */
+function yayinla(){
+  if(izleme || ayri) return;
+  if(state.phase!=='playing' && !bizim()){ bekleyen = false; return; }
+  if(state.phase==='playing' && !state.id){ state.id = yeniId(); saveLocal(); }
+  bekleyen = true; gonder();
+}
+/* seçilen oyun, el daha bitmeden izleyenlerde görünsün */
+function secimBildir(){ if(!izleme && ui.edit===null && bizim() && canli.acik){ bekleyen = true; gonder(); } }
+async function gonder(){
+  if(!bekleyen || izleme) return;
+  if(ilkMesaj){ baglan(); return; }          /* önce sunucudaki durumu gör */
+  if(yolda){ sirada = true; return; }
+  yolda = true; sirada = false; clearTimeout(tekrarZaman);
+  let r = 'hata';
+  try{ r = await yaz(() => ({durum:state, secim:ui.edit===null ? ui.pick : null})); }catch(e){}
+  yolda = false; hatali = r==='hata';
+  if(r==='tamam'){ bekleyen = sirada; if(sirada) gonder(); }
+  else if(r==='ret'){
+    const bizdi = bizim(); bekleyen = false;
+    await tazele();
+    if(izleme) toast(bizdi ? 'Düzenleme başka telefona geçti' : 'Başka bir telefonda oyun açık', 'bad');
+  }
+  else tekrarZaman = setTimeout(gonder, 5000);
+  canliYaz();
+}
+async function tazele(){ try{ const r = await cek(CANLI_DB); if(r.ok) gelen(await r.json()); }catch(e){} }
+
+/* canlı akış: ekran açıkken bağlı kalır */
+function kopukKur(){ if(!kopukZaman && !kopuk) kopukZaman = setTimeout(() => { kopukZaman = null; kopuk = true; canliYaz(); }, 5000); }
+function kopukSil(){ clearTimeout(kopukZaman); kopukZaman = null; if(kopuk){ kopuk = false; canliYaz(); } }
+function baglan(){
+  if(akis || document.hidden || typeof EventSource!=='function') return;
+  clearTimeout(akisZaman); ilkMesaj = true; kopukKur();
+  const es = akis = new EventSource(CANLI_DB);
+  const kes = () => { if(akis!==es) return; es.close(); akis = null; kopukKur(); akisZaman = setTimeout(baglan, 3000); };
+  es.addEventListener('open', () => { if(akis===es) ilkMesaj = true; });
+  es.addEventListener('put', e => {
+    if(akis!==es) return;
+    kopukSil();
+    let m = null; try{ m = JSON.parse(e.data); }catch(_){}
+    if(m && m.path==='/') gelen(m.data); else tazele();
+  });
+  es.addEventListener('patch', () => tazele());
+  es.addEventListener('cancel', kes);
+  es.addEventListener('auth_revoked', kes);
+  es.onerror = () => { if(akis!==es) return; kopukKur(); if(es.readyState===2) kes(); };
+}
+function birak(){ clearTimeout(akisZaman); clearTimeout(kopukZaman); kopukZaman = null; if(akis){ akis.close(); akis = null; } ilkMesaj = true; }
+function canliBaslat(){
+  if(embedded) return;
+  try{ const k = JSON.parse(localStorage.getItem(KIMLIK_KEY)); if(k && k.uid && k.r) kimlik = {uid:k.uid, r:k.r, t:null, son:0}; }catch(e){}
+  afterSave = yayinla;
+  baglan();
+  document.addEventListener('visibilitychange', () => { if(document.hidden) birak(); else baglan(); });
+  window.addEventListener('pagehide', birak);
+  window.addEventListener('pageshow', baglan);
+  window.addEventListener('online', () => { if(akis && kopuk) birak(); baglan(); gonder(); });
+  setInterval(() => { if(!document.hidden && !izleme && bizim() && canli.acik){ bekleyen = true; gonder(); } }, 4*60*1000);
+}
+
 
 /* ---------- açılış ---------- */
 function boot(data){
@@ -1253,6 +1530,7 @@ function boot(data){
   render();
   runSplash(!!fromHot);
   setupOffline();
+  canliBaslat();
 }
 boot({});
 })();
