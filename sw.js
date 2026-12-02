@@ -1,5 +1,5 @@
 // King Yazboz · © 2026 Senova Games — çevrimdışı çalışma
-const V = 'king-yazboz-1.9';
+const V = 'king-yazboz-1.10';
 const FONTS = 'king-yazboz-fonts-2';
 const FONT_CSS = 'https://fonts.googleapis.com/css2?family=Cinzel:wght@800&family=Outfit:wght@400;500;600;700;800&display=swap';
 const CORE = ['./', './index.html', './manifest.webmanifest',

@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- King Yazboz 1.9 · © 2026 Senova Games -->
+<!-- King Yazboz 1.10 · © 2026 Senova Games -->
 <html lang="tr">
 <head>
 <meta charset="utf-8">
@@ -57,7 +57,7 @@
 }
 *{box-sizing:border-box}
 body{
-  margin:0;color:var(--text);font:400 16px/1.4 var(--font-body);font-variant-numeric:lining-nums;background:var(--bg);
+  margin:0;color:var(--text);font:400 16px/1.4 var(--font-body);font-variant-numeric:lining-nums;font-variant-ligatures:no-common-ligatures;background:var(--bg);
   -webkit-tap-highlight-color:transparent;-webkit-font-smoothing:antialiased;
 }
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
@@ -89,7 +89,7 @@ p{margin:0}
   padding-block:14px 32px;
   display:flex;flex-direction:column;gap:12px;
 }
-.wrap.navli{padding-bottom:92px}
+.wrap.navli{padding-bottom:70px}
 
 /* splash */
 .splash{position:fixed;inset:0;z-index:100;display:grid;place-items:center;cursor:pointer;
@@ -134,7 +134,7 @@ p{margin:0}
 .muhur.lg{width:62px;height:62px} .muhur.lg b{font-size:29px}
 
 /* masa */
-.masa{position:relative;height:332px;flex:none}
+.masa{position:relative;height:var(--masa,332px);flex:none}
 .kasnak{position:absolute;inset:40px 26px 46px;border-radius:112px;background:var(--ceviz);
   box-shadow:0 0 0 1.5px rgba(227,191,107,.55),0 30px 50px -18px #000,inset 0 2px 1px rgba(255,220,170,.4)}
 .kasnak::before{content:"";position:absolute;inset:10px;border-radius:102px;background:radial-gradient(170px 125px at var(--ix,50%) var(--iy,50%),rgba(255,226,140,.72) 0%,rgba(255,226,140,.24) 52%,rgba(255,226,140,0) 100%),var(--cuha);box-shadow:inset 0 5px 16px rgba(0,0,0,.6),0 0 0 1.5px rgba(227,191,107,.5)}
@@ -143,15 +143,16 @@ p{margin:0}
 .masa.ust{--iy:0%} .masa.alt{--iy:100%} .masa.sol{--ix:0%} .masa.sag{--ix:100%}
 .orta{position:absolute;inset:78px 100px 80px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;text-align:center}
 .orta em{font-style:normal;font-weight:600;font-size:14px;line-height:1.2;color:#C6ECDA}
-.orta strong{font:800 30px/1.06 var(--font-display);color:#fff;text-shadow:0 2px 10px rgba(0,0,0,.6),0 0 26px rgba(255,226,140,.45)}
+.orta strong{font:800 var(--ad,30px)/1.06 var(--font-display);color:#fff;text-shadow:0 2px 10px rgba(0,0,0,.6),0 0 26px rgba(255,226,140,.45)}
 .orta .ne{font-weight:700;font-size:16.5px;line-height:1.15;color:#FFE7A6;text-shadow:0 1px 6px rgba(0,0,0,.5)}
 .yer{position:absolute;width:98px;padding:0;border:0;background:none;display:flex;flex-direction:column;align-items:center;cursor:pointer}
 .yer.ust{left:50%;margin-left:-49px;top:0} .yer.alt{left:50%;margin-left:-49px;bottom:0}
-.yer.sol{left:0;top:158px;transform:translateY(-50%)} .yer.sag{right:0;top:158px;transform:translateY(-50%)}
+.yer.sol{left:0;top:calc(50% - 8px);transform:translateY(-50%)} .yer.sag{right:0;top:calc(50% - 8px);transform:translateY(-50%)}
 .masa.acik .orta em{display:none}
 /* ortadaki yazı büyüyen koltuktan uzaklaşır */
 .masa.ust .orta{transform:translateY(6px)} .masa.alt .orta{transform:translateY(-6px)} .masa.sol .orta{transform:translateX(9px)} .masa.sag .orta{transform:translateX(-9px)}
-@media (min-height:781px){ .masa.acik.ust .orta{transform:translateY(16px)} .masa.acik.alt .orta{transform:translateY(-16px)} }
+:where(body.genis) .masa.acik.ust .orta{transform:translateY(16px)} :where(body.genis) .masa.acik.alt .orta{transform:translateY(-16px)}
+:where(body:not(.genis)) .masa.acik .tks{display:none}
 .yer .muhur{z-index:1;margin-bottom:-13px}
 .yer .mp{position:absolute;z-index:2;top:-3px;left:calc(50% + 14px);padding:3px 7px;border-radius:99px;background:#0A1230;box-shadow:0 0 0 1px var(--rim-strong);font-size:11.5px;font-weight:700;line-height:1;color:var(--gold);white-space:nowrap}
 .levha{width:100%;padding:17px 4px 8px;border-radius:14px;background:linear-gradient(180deg,#1D2D5C,#0C1430);box-shadow:0 0 0 1px rgba(227,191,107,.3),0 12px 20px -8px #000;display:flex;flex-direction:column;align-items:center;gap:5px}
@@ -239,6 +240,15 @@ button.koz:not([disabled]):active,button.oyun:not([disabled]):active{transform:t
   background:linear-gradient(90deg,rgba(var(--rgb),.42),rgba(var(--rgb),.08) 75%),#0E1733;box-shadow:inset 0 0 0 2px var(--gold),0 0 24px -8px rgba(240,205,120,.8)}
 .sirabar b{flex:1;min-width:0;font-weight:700;font-size:18px;line-height:1.15;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sirabar span:last-child{flex:none;font-weight:600;font-size:15px;color:#FFE7A6}
+
+/* partta kalan oyunlar */
+.kalanlar{position:relative;flex:none;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));align-items:center;height:54px;padding:9px 4px 4px;border-radius:16px;background:var(--panel-grad);box-shadow:inset 0 0 0 1px var(--rim)}
+.kalanlar>em{position:absolute;top:-9px;left:50%;transform:translateX(-50%);padding:2px 11px;border-radius:99px;background:#0C1533;box-shadow:inset 0 0 0 1px var(--rim);font-style:normal;font-size:12.5px;font-weight:600;line-height:1.1;color:var(--gold);white-space:nowrap}
+.kalanlar span{display:flex;flex-direction:column;align-items:center;gap:1px;min-width:0;font-size:12.5px;font-weight:500;line-height:1.2;color:var(--text-2);white-space:nowrap}
+.kalanlar span+span{border-left:1px solid var(--hair)}
+.kalanlar b{font-size:18px;font-weight:700;line-height:1;color:var(--ivory)}
+.kalanlar .kz b{color:var(--emerald)}
+.kalanlar .yok{opacity:.35}
 
 /* el yazma */
 .ust2{display:grid;grid-template-columns:46px minmax(0,1fr) 46px;align-items:center;gap:8px;min-height:54px}
@@ -524,28 +534,53 @@ a.btn{text-decoration:none}
   .splash.in img{animation-duration:.01s}
   *,*::before,*::after{scroll-behavior:auto!important;transition:none!important}
 }
-/* kısa ekranlar */
-@media (max-height:780px){
-  .masa{height:284px} .kasnak{inset:36px 26px 42px} .orta{inset:72px 100px 74px} .yer.sol,.yer.sag{top:134px}
-  .koz{height:64px} .oyun{height:88px;gap:6px}
-  .wrap{gap:10px;padding-top:10px}
-  .prow{padding-block:7px} .step,.num{height:52px}
-  .masa.acik .tks{display:none}
-  .bk .muhur{width:50px;height:50px} .bk .muhur b{font-size:23px} .bk .yuz{gap:5px} .bk .sn{left:16px;top:14px;font-size:25px}
-  .kim{height:132px}
-}
-/* telefon tarayıcısında adres çubuğu açıkken */
-@media (max-height:700px){
-  .masa{height:248px} .kasnak{inset:32px 26px 36px} .orta{inset:72px 100px 74px} .yer.sol,.yer.sag{top:119px}
-  .yer .muhur{width:42px;height:42px} .yer .muhur b{font-size:19px} .levha{padding:15px 4px 7px;gap:4px} .orta{gap:0} .masa.ust .orta{transform:translateY(4px)} .masa.alt .orta{transform:translateY(-2px)} .orta em{font-size:13px} .orta .ne{font-size:15px}
-  .yer.sira.ust,.yer.sira.alt{transform:scale(1.08)} .yer.sira.sol,.yer.sira.sag{transform:translateY(-50%) scale(1.08)}
-  .masabtn{min-height:40px}
-  .koz{height:56px} .koz .ad{font-size:22px} .koz .tx{gap:6px} .koz .art{transform:scale(.88);transform-origin:right center}
-  .oyun{height:78px;gap:5px} .oyun .art{margin-block:-3px;transform:scale(.9)}
-  .bk{height:clamp(146px,23vh,160px)} .bk .arka b{width:62px;height:62px;font-size:32px} .kartlar{gap:11px 14px}
-  .nav button{min-height:56px} .wrap.navli{padding-bottom:70px}
-  .tepsi>div{padding-top:11px;padding-bottom:5px} .satirlar{gap:7px}
-}
+/* kısa ekranlar; sınıfları olc() kullanılabilir boya göre koyar */
+:where(body.boy2) .kasnak{inset:36px 26px 42px}
+:where(body.boy2) .orta{top:72px;bottom:74px}
+:where(body.boy2) .koz{height:64px}
+:where(body.boy2) .oyun{height:88px;gap:6px}
+:where(body.boy2) .wrap{gap:10px;padding-top:10px}
+:where(body.boy3) .kasnak{inset:32px 26px 36px}
+:where(body.boy3) .orta{top:72px;bottom:74px;gap:0}
+:where(body.boy3) .yer.sol,:where(body.boy3) .yer.sag{top:calc(50% - 5px)}
+:where(body.boy3) .yer .muhur{width:42px;height:42px}
+:where(body.boy3) .yer .muhur b{font-size:19px}
+:where(body.boy3) .levha{padding:15px 4px 7px;gap:4px}
+:where(body.boy3) .masa.ust .orta{transform:translateY(4px)}
+:where(body.boy3) .masa.alt .orta{transform:translateY(-2px)}
+:where(body.boy3) .orta em{font-size:13px}
+:where(body.boy3) .orta .ne{font-size:15px}
+:where(body.boy3) .orta strong{font-size:min(var(--ad,27px),27px)}
+:where(body.boy3) .yer.sira.ust,:where(body.boy3) .yer.sira.alt{transform:scale(1.08)}
+:where(body.boy3) .yer.sira.sol,:where(body.boy3) .yer.sira.sag{transform:translateY(-50%) scale(1.08)}
+:where(body.boy3) .masabtn{min-height:40px}
+:where(body.boy3) .top{min-height:42px}
+:where(body.boy3) .mark,:where(body.boy3) .top .iconbtn{width:42px;height:42px}
+:where(body.boy3) .brand{font-size:21px}
+:where(body.boy3) .meta{margin-top:1px;font-size:13.5px}
+:where(body.boy3) .koz{height:52px}
+:where(body.boy3) .koz .ad{font-size:22px}
+:where(body.boy3) .koz .tx{gap:6px}
+:where(body.boy3) .koz .art{transform:scale(.88);transform-origin:right center}
+:where(body.boy3) .oyun{height:74px;gap:4px}
+:where(body.boy3) .oyun .art{margin-block:-3px;transform:scale(.9)}
+:where(body.boy3) .nav button{min-height:56px}
+:where(body.boy3) .wrap{gap:8px;padding-top:8px}
+:where(body.boy3) .wrap.navli{padding-bottom:62px}
+:where(body.boy3) .kalanlar{height:47px;padding:8px 4px 2px;margin-top:2px}
+:where(body.boy3) .kalanlar b{font-size:17px}
+:where(body.kisa) .prow{padding-block:7px}
+:where(body.kisa) .step,:where(body.kisa) .num{height:52px}
+:where(body.kisa) .bk .muhur{width:50px;height:50px}
+:where(body.kisa) .bk .muhur b{font-size:23px}
+:where(body.kisa) .bk .yuz{gap:5px}
+:where(body.kisa) .bk .sn{left:16px;top:14px;font-size:25px}
+:where(body.kisa) .kim{height:132px}
+:where(body.cokkisa) .bk{height:clamp(146px,23vh,160px)}
+:where(body.cokkisa) .bk .arka b{width:62px;height:62px;font-size:32px}
+:where(body.cokkisa) .kartlar{gap:11px 14px}
+:where(body.cokkisa) .tepsi>div{padding-top:11px;padding-bottom:5px}
+:where(body.cokkisa) .satirlar{gap:7px}
 @media (max-width:370px){
   .wrap{padding-left:max(12px,env(safe-area-inset-left,0px));padding-right:max(12px,env(safe-area-inset-right,0px))}
   .brand{font-size:21px}
@@ -565,6 +600,7 @@ a.btn{text-decoration:none}
   .tks.big .tk{width:19px;height:19px}
   .icon{width:38px}
   .seatname{font-size:17px}
+  .kalanlar span{font-size:11.5px}
   .yt{font-size:13px} .yt thead th{font-size:11px} .yt tfoot td{font-size:13px} .gn{font-size:12.5px} .by{font-size:12px} .hid{gap:4px} .yt .tfbtn svg{width:15px}
 }
 </style>
@@ -618,7 +654,7 @@ const GIZLI = '<span class="hid" role="img" aria-label="Gizli"><i></i><i></i><i>
 const DEFAULT_NAMES = ['Baba','Ali','Tosko','Maymun'];
 const KEY = 'king-yazboz-v1';
 const MARK = 'assets/senova-mark.jpg';
-const VERSION = '1.9';
+const VERSION = '1.10';
 const APP_URL = 'https://oguzhan7796-create.github.io/king-yazboz/';
 const DISMISS_KEY = 'king-yazboz-install-dismissed';
 
@@ -901,7 +937,7 @@ function renderMasa(p, n){
   const by = chooserOf(p, n), t = partTotals(p), m = standings(), u = usage(p, -1), open = totalsOpen(p);
   /* izleyen ekranda seçilen oyun masanın ortasında görünür */
   const g = izleme && canli && canli.secim ? G[canli.secim] : null;
-  const orta = `<em>${n+1}. el</em><strong style="font-size:${boy(state.names[by], window.innerHeight<=700 ? 27 : 32, ekranEni()-(window.innerWidth<=340 ? 180 : 206)-(state.seats.indexOf(by)%2 ? 16 : 0))}px">${nm(by)}</strong><span class="ne">${g ? `${g.ad} seçti` : 'oyun seçiyor'}</span>`;
+  const orta = `<em>${n+1}. el</em><strong style="--ad:${boy(state.names[by], 32, ekranEni()-(window.innerWidth<=340 ? 180 : 206)-(state.seats.indexOf(by)%2 ? 16 : 0))}px">${nm(by)}</strong><span class="ne">${g ? `${g.ad} seçti` : 'oyun seçiyor'}</span>`;
   const yerler = state.seats.map((pid,i) => `
     <button class="yer ${YER[i]} ${pid===by ? 'sira' : ''}" data-act="kisi-sec" data-p="${pid}">
       ${muhur(pid)}
@@ -914,7 +950,15 @@ function renderMasa(p, n){
       ${geriAlinir() ? `<button class="masabtn saga" data-act="ask-undo">${ICON.undo}Geri al</button>` : ''}
     </section>
     ${oyunKartlari(availability(p, by, -1).list, g && g.k)}
+    ${kalanlarHtml(u)}
     ${installBar()}`;
+}
+function kalanlarHtml(u){
+  const h = GAMES.map(g => {
+    const n = g.k==='koz' ? 4*KOZ_HAK-u.kozAll : CEZA_MAX-(u.type[g.k] || 0);
+    return `<span class="${g.k==='koz' ? 'kz' : ''}${n ? '' : ' yok'}">${g.ad.replace(' Almaz','')}<b>${n}</b></span>`;
+  }).join('');
+  return `<div class="kalanlar"><em>Partta kalan</em>${h}</div>`;
 }
 function oyunKartlari(list, secili){
   const k = a => {
@@ -1540,6 +1584,17 @@ document.addEventListener('submit', e => {
   ui.sheet = null; commit(); if(state.phase==='final') gecmiseYaz(); toast('İsimler kaydedildi');
 });
 
+/* masa ekranı kaydırmadan sığsın: çentik ve alt çizgi çıkınca kalan boya göre ölçü seç */
+const BOYLAR = [[540,332,360],[486,310,340],[417,240,340]];   /* masa dışında kalanlar, masanın en azı ve en çoğu */
+function olc(){
+  const c = getComputedStyle(document.documentElement), h = window.innerHeight-(parseFloat(c.paddingTop) || 0)-(parseFloat(c.paddingBottom) || 0);
+  const n = h>=BOYLAR[0][0]+BOYLAR[0][1] ? 0 : h>=BOYLAR[1][0]+BOYLAR[1][1] ? 1 : 2, [dis, az, cok] = BOYLAR[n], masa = Math.max(az, Math.min(cok, Math.floor(h-dis)));
+  document.documentElement.style.setProperty('--masa', masa+'px');
+  const b = document.body.classList;
+  b.toggle('boy2', n===1); b.toggle('boy3', n===2); b.toggle('genis', masa>=325); b.toggle('kisa', h<=780); b.toggle('cokkisa', h<=700);
+}
+window.addEventListener('resize', olc);
+
 /* ---------- açılış ekranı ---------- */
 function runSplash(skip){
   const sp = $('#splash'); if(!sp) return;
@@ -1993,6 +2048,7 @@ function boot(data){
   state = fromHot || loadLocal() || fresh();
   if(data && data.ui && fromHot) ui = Object.assign(blankUi(), data.ui, {sheet:null});
   gecmisOku();
+  olc();
   drawStars();
   render();
   runSplash(!!fromHot);
