@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- King Yazboz 1.4 · © 2026 Senova Games -->
+<!-- King Yazboz 1.5 · © 2026 Senova Games -->
 <html lang="tr">
 <head>
 <meta charset="utf-8">
@@ -31,7 +31,7 @@
   --panel:#0D1732;
   --panel-2:#121E3F;
   --panel-3:#18264D;
-  --rim:rgba(227,191,107,.20);
+  --rim:rgba(227,191,107,.26);
   --rim-strong:rgba(227,191,107,.62);
   --hair:rgba(255,255,255,.07);
   --text:#EEF1F8;
@@ -47,7 +47,8 @@
   --gold-grad:linear-gradient(180deg,#FCEDBE 0%,#E8C46F 40%,#B68630 100%);
   --silver-grad:linear-gradient(180deg,#FFFFFF 0%,#CDD3DE 52%,#8E97A9 100%);
   --bronze-grad:linear-gradient(180deg,#F6D2B0 0%,#D09363 48%,#8F5A33 100%);
-  --panel-grad:linear-gradient(180deg,rgba(25,40,80,.94) 0%,rgba(13,23,50,.94) 100%);
+  --ivory:#F7F0DF;
+  --panel-grad:linear-gradient(172deg,#1C2D5E 0%,#111D41 46%,#0B1430 100%);
   --lift:inset 0 1px 0 rgba(255,255,255,.06),0 22px 44px -24px rgba(0,0,0,.9);
   --font-display:"Playfair Display","Palatino Linotype","Book Antiqua",Georgia,serif;
   --font-body:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
@@ -116,32 +117,36 @@ p{margin:0}
   background:var(--panel-grad);border:1px solid var(--rim);border-radius:14px;
   padding:9px 4px 8px;text-align:center;min-width:0;box-shadow:var(--lift);
 }
-.pl .nm{max-width:100%;font-size:14px;font-weight:800;line-height:1.2;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pl .sc{font-size:17px;font-weight:800;line-height:1.2;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pl .nm{max-width:100%;font-size:14px;font-weight:800;line-height:1.2;color:var(--ivory);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pl .sc{display:grid;place-items:center;height:20px;font-size:17px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums;white-space:nowrap}
 .pl .mp{font-size:11px;color:var(--text-2);font-weight:700;line-height:1.2;font-variant-numeric:tabular-nums}
-.hid{color:var(--text-3)!important;letter-spacing:.16em}
-/* haklar: üçgen koz, yuvarlak ceza */
-.tks{display:inline-flex;align-items:center;gap:5px}
-.tg{display:inline-flex;gap:2px}
-.tk{display:block;width:clamp(10px,3vw,13px);height:clamp(10px,3vw,13px);overflow:visible;fill:none;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round}
-.tk.koz{stroke:var(--emerald);fill:rgba(79,215,161,.24)}
-.tk.ceza{stroke:var(--rose);fill:rgba(255,125,141,.20)}
-.tk.used{stroke:var(--text-3);fill:none;opacity:.75}
-.tks.big{gap:16px}
-.tks.big .tg{gap:8px}
-.tks.big .tk{width:24px;height:24px;stroke-width:1.2}
+.hid{display:inline-flex;align-items:center;gap:6px}
+.hid i{width:6px;height:6px;transform:rotate(45deg);background:var(--gold-grad);opacity:.55}
+/* haklar: zümrüt üçgen koz, yakut yuvarlak ceza; kullanılanın yuvası boş kalır */
+.tks{display:inline-flex;flex-direction:column;align-items:center;gap:2px}
+.tg{display:inline-flex;gap:3px}
+.tk{display:block;width:17px;height:17px;overflow:visible;stroke-linejoin:round}
+.tk .bezel{stroke:url(#g-au);stroke-width:1.9}
+.tk .sock{fill:rgba(2,5,16,.55);stroke:rgba(227,191,107,.34);stroke-width:1.4}
+.tks.big{flex-direction:row;gap:16px}
+.tks.big .tg{gap:7px}
+.tks.big .tk{width:31px;height:31px;filter:drop-shadow(0 4px 6px rgba(0,0,0,.45))}
 .peek{
   min-height:42px;border-radius:13px;border:1px solid var(--rim);background:rgba(227,191,107,.07);color:var(--gold);
   font-weight:800;font-size:14px;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;margin-top:-6px;
 }
 .peek[aria-pressed="true"]{border-color:var(--rim-strong);background:rgba(227,191,107,.14)}
 .tfbtn{display:inline-flex;align-items:center;gap:6px;padding:4px 0;border:0;background:none;cursor:pointer;letter-spacing:inherit;text-transform:inherit}
-.pl.turn{border-color:var(--rim-strong);box-shadow:0 0 0 1px var(--rim-strong),0 0 22px -6px rgba(227,191,107,.55),var(--lift)}
-.pl.turn::after{content:"";position:absolute;left:22%;right:22%;bottom:-1px;height:2px;border-radius:2px;background:var(--gold-grad)}
-.pl.turn .nm{color:var(--gold)}
+.pl.turn{
+  border-color:transparent;
+  background:linear-gradient(180deg,#27397A 0%,#121E45 100%) padding-box,var(--gold-grad) border-box;
+  box-shadow:0 0 0 1px rgba(227,191,107,.35),0 0 26px -6px rgba(227,191,107,.6),var(--lift);
+}
+.pl.turn .nm{color:#FBE6AE}
 .neg{color:var(--rose)} .pos{color:var(--emerald)} .zero{color:var(--text-3)}
 
-.card{background:var(--panel-grad);border:1px solid var(--rim);border-radius:20px;padding:18px 16px;box-shadow:var(--lift)}
+.card{position:relative;background:var(--panel-grad);border:1px solid var(--rim);border-radius:20px;padding:20px 16px 18px;box-shadow:var(--lift)}
+.card::after{content:"";position:absolute;inset:5px;border-radius:15px;border:1px solid rgba(227,191,107,.12);pointer-events:none}
 .eyebrow{font-size:11.5px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
 h2{font-family:var(--font-display);font-size:24px;font-weight:700;line-height:1.2}
 .hint{font-size:13.5px;color:var(--text-2)}
@@ -191,23 +196,57 @@ h2{font-family:var(--font-display);font-size:24px;font-weight:700;line-height:1.
 .ptable td:nth-child(3){font-family:var(--font-body);font-weight:700;width:76px}
 
 /* entry */
-#entry{scroll-margin-top:128px;display:flex;flex-direction:column;gap:13px}
+#entry{scroll-margin-top:146px;display:flex;flex-direction:column;gap:13px}
 .entry-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
 .rights{display:flex}
 .games{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .g{
-  position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:1px;padding:12px 12px 11px;border-radius:14px;
-  border:1px solid var(--hair);background:var(--panel-3);text-align:left;cursor:pointer;min-height:72px;min-width:0;
+  display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px;padding:12px 11px 12px 14px;min-height:88px;min-width:0;
+  border-radius:16px;border:1px solid rgba(227,191,107,.20);background:linear-gradient(165deg,#23366F 0%,#14204A 60%,#0F1938 100%);
+  text-align:left;cursor:pointer;box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 10px 20px -14px rgba(0,0,0,.9);
   transition:border-color .15s,transform .1s;
 }
-.g .t{font-weight:800;font-size:16px;line-height:1.2;padding-right:26px}
-.g .u{font-size:12.5px;color:var(--text-2)}
-.g .b{font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--text-3);margin-top:3px}
-.g .ix{position:absolute;top:10px;right:11px;font-family:var(--font-display);font-weight:700;font-size:13px;color:var(--gold);letter-spacing:.02em}
-.g .ix .h{color:var(--rose);font-style:normal}
-.g.ceza .t{color:var(--rose)}
-.g.koz{grid-column:1/-1;background:linear-gradient(135deg,rgba(79,215,161,.16),rgba(79,215,161,.04));border-color:rgba(79,215,161,.28)}
-.g.koz .t{color:var(--emerald)}
+.g .tx{display:flex;flex-direction:column;gap:7px;min-width:0}
+.g .t{font-family:var(--font-display);font-weight:700;font-size:18px;line-height:1.12;color:var(--ivory)}
+.g .b{display:inline-flex;white-space:nowrap;align-items:center;gap:8px;font-size:12.5px;font-weight:600;color:var(--text-2)}
+.g.koz{grid-column:1/-1;min-height:84px;padding-right:20px;border-color:rgba(227,191,107,.42);background:linear-gradient(120deg,#12694C 0%,#0D4340 48%,#0D2440 100%)}
+.g.koz .t{font-size:25px}
+.g.koz .b{color:#BFE8D5}
+.pips{display:inline-flex;gap:5px;padding-left:1px}
+.pips i{width:7px;height:7px;transform:rotate(45deg);background:var(--gold-grad)}
+.pips i.o{background:none;box-shadow:inset 0 0 0 1px rgba(227,191,107,.45)}
+/* küçük iskambil kâğıtları */
+.art{display:flex;align-items:center;flex:none}
+.mc{
+  position:relative;flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;width:27px;height:38px;border-radius:5px;
+  font-family:var(--font-display);line-height:1;color:#17203A;background:linear-gradient(165deg,#FFFEFA 0%,#F4ECD9 68%,#DDD0B4 100%);
+  box-shadow:0 0 0 .5px rgba(60,42,10,.6),0 5px 10px -3px rgba(0,0,0,.8);
+}
+.mc b{font-size:15px;font-weight:800;line-height:1}
+.mc i{font-style:normal;font-size:12px;line-height:1}
+.mc.r{color:#B3162E}
+.mc.pip i{font-size:22px}
+.mc.back{
+  background:repeating-linear-gradient(45deg,rgba(240,208,130,.5) 0 1px,transparent 1px 4px),repeating-linear-gradient(-45deg,rgba(240,208,130,.5) 0 1px,transparent 1px 4px),linear-gradient(160deg,#8A1730,#450A18);
+  box-shadow:inset 0 0 0 2px #F4ECD9,0 0 0 .5px rgba(60,42,10,.6),0 5px 10px -3px rgba(0,0,0,.8);
+}
+.mc.back b{display:grid;place-items:center;width:17px;height:17px;border-radius:50%;font-size:12px;background:var(--gold-grad);color:var(--ink-on-gold)}
+.mc.king{box-shadow:0 0 0 1.5px #E3BF6B,0 0 16px -2px rgba(227,191,107,.75),0 5px 10px -3px rgba(0,0,0,.8)}
+.art .mc+.mc{margin-left:-12px}
+.art .mc:not(:last-child):not(.back){align-items:flex-start;padding-left:3px}
+.art .mc.pip:not(:last-child){padding-left:1px}
+.art .mc.pip:not(:last-child) i{font-size:17px}
+.art .mc:first-child:not(:last-child){transform:rotate(-8deg)}
+.art .mc:last-child:not(:first-child){transform:rotate(8deg)}
+.art.three .mc+.mc{margin-left:-20px}
+.art.fan .mc{width:32px;height:45px}
+.art.fan .mc b{font-size:17px}
+.art.fan .mc i{font-size:14px}
+.art.fan .mc+.mc{margin-left:-11px}
+.art.fan .mc:nth-child(1){transform:translateY(4px) rotate(-13deg)}
+.art.fan .mc:nth-child(2){transform:rotate(-4deg)}
+.art.fan .mc:nth-child(3){transform:rotate(5deg)}
+.art.fan .mc:nth-child(4){transform:translateY(4px) rotate(14deg)}
 .g[disabled]{opacity:.32;cursor:not-allowed}
 .g:not([disabled]):active{transform:translateY(1px)}
 .g:not([disabled]):hover{border-color:var(--rim-strong)}
@@ -249,26 +288,33 @@ h2{font-family:var(--font-display);font-size:24px;font-weight:700;line-height:1.
   display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-weight:800;font-size:19px;padding:6px;min-width:0;
 }
 .who-btn span{font-family:var(--font-body);font-size:14px;font-weight:700;color:var(--rose);min-height:18px}
+.who-btn span:empty{display:none}
 .who-btn[aria-pressed="true"]{border-color:var(--rose);background:var(--rose-soft);box-shadow:0 0 20px -6px rgba(255,125,141,.5)}
 .shake{animation:shake .38s}
 @keyframes shake{20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(3px)}}
 
 /* remaining games */
-.left{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
-.left .lbl{font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--text-3);margin-right:2px}
-.pill{font-size:12.5px;font-weight:600;padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.03);border:1px solid var(--hair);color:var(--text-2)}
-.pill b{color:var(--gold);font-weight:800;margin-left:4px;font-family:var(--font-body)}
-.pill.gone{opacity:.4;text-decoration:line-through}
+.left{
+  display:grid;grid-template-columns:repeat(7,minmax(0,1fr));row-gap:8px;padding:12px 6px 11px;border-radius:17px;border:1px solid var(--rim);
+  background:var(--panel-grad);box-shadow:var(--lift);
+}
+.left .lbl{grid-column:1/-1;text-align:center;font-size:12.5px;font-weight:700;color:var(--gold)}
+.lc{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0}
+.lc+.lc{border-left:1px solid var(--hair)}
+.lc span{font-size:11.5px;font-weight:600;color:var(--text-2);white-space:nowrap}
+.lc b{font-size:18px;font-weight:800;line-height:1;color:var(--ivory)}
+.lc.gone{opacity:.36}
 
 /* ledger */
-.tablehead{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:4px 2px 0}
+.tablehead{display:flex;align-items:center;gap:14px;padding:6px 2px 0}
+.tablehead::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,rgba(227,191,107,.6),rgba(227,191,107,0))}
 .tablehead h3{font-family:var(--font-display);font-size:23px;font-weight:700}
 .tablewrap{overflow-x:auto;background:var(--panel-grad);border:1px solid var(--rim);border-radius:20px;box-shadow:var(--lift)}
 .yt{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:14px}
 .yt th,.yt td{padding:9px 5px;text-align:right;border-bottom:1px solid var(--hair);white-space:nowrap}
 .yt th:first-child,.yt td:first-child{text-align:left;padding-left:13px}
 .yt th:last-child,.yt td:last-child{padding-right:13px}
-.yt thead th{font-size:10.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--silver);max-width:72px;overflow:hidden;text-overflow:ellipsis;border-bottom-color:var(--rim)}
+.yt thead th{font-size:13px;font-weight:800;color:var(--ivory);max-width:88px;overflow:hidden;text-overflow:ellipsis;border-bottom-color:var(--rim)}
 .yt tbody tr{cursor:pointer;transition:background .12s}
 .yt tbody tr:hover{background:rgba(255,255,255,.03)}
 .yt tbody tr.editing{background:rgba(227,191,107,.10)}
@@ -278,11 +324,40 @@ h2{font-family:var(--font-display);font-size:24px;font-weight:700;line-height:1.
 .hn{flex:none;width:23px;height:23px;border-radius:50%;display:grid;place-items:center;font-family:var(--font-body);font-size:11px;font-weight:800;color:var(--gold);box-shadow:inset 0 0 0 1px var(--rim-strong)}
 .gtx{display:flex;flex-direction:column;line-height:1.2;min-width:0}
 .gn{font-weight:800;font-size:13.5px}
-.gn.ceza{color:var(--rose)} .gn.koz{color:var(--emerald)}
+.gn.ceza{color:var(--ivory)} .gn.koz{color:var(--emerald)}
 .by{font-size:11.5px;color:var(--text-2);font-weight:600}
 .yt tfoot td{border-bottom:0;border-top:1px solid var(--rim);font-family:var(--font-body);font-size:16px;padding-block:11px}
-.yt tfoot td:first-child{font-family:var(--font-body);font-size:11px;font-weight:800;color:var(--gold);letter-spacing:.14em;text-transform:uppercase}
+.yt tfoot td:first-child{font-size:13.5px;font-weight:800;color:var(--gold)}
 .empty{padding:22px 16px;text-align:center;color:var(--text-2);font-size:14px}
+
+/* kişi filtresi */
+.seg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;padding:4px;border-radius:16px;border:1px solid var(--rim);background:rgba(2,5,16,.6)}
+.sg{min-height:44px;border:0;border-radius:12px;background:none;color:var(--text-2);font-weight:700;font-size:13.5px;padding:0 3px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sg:hover{color:var(--ivory)}
+.sg[aria-pressed="true"]{background:var(--gold-grad);color:var(--ink-on-gold);font-weight:800;box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 6px 16px -8px rgba(227,191,107,.8)}
+.thb{max-width:100%;padding:5px 0;border:0;background:none;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.phd{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 15px;border-bottom:1px solid var(--rim)}
+.phn{font-family:var(--font-display);font-size:25px;font-weight:700;line-height:1.1;min-width:0;overflow-wrap:anywhere}
+.phd .tks.big{gap:10px}
+.phd .tks.big .tg{gap:4px}
+.phd .tks.big .tk{width:22px;height:22px}
+.pgl{list-style:none;margin:0;padding:0}
+.pgr{display:grid;grid-template-columns:48px minmax(0,1fr) auto;align-items:center;gap:12px;padding:12px 15px 12px 13px;border-bottom:1px solid var(--hair)}
+.pgr .art{justify-content:center}
+.pgr .art.fan .mc{width:23px;height:33px}
+.pgr .art.fan .mc b{font-size:12px}
+.pgr .art.fan .mc i{font-size:10px}
+.pgr .art.fan .mc+.mc{margin-left:-15px}
+.pgm{display:flex;flex-direction:column;gap:6px;min-width:0}
+.pgn{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:8px;font-weight:800;font-size:15.5px;line-height:1.2;color:var(--ivory)}
+.pgn em{font-style:normal;font-size:13px;font-weight:600;color:var(--text-2)}
+.tags{display:flex;flex-wrap:wrap;gap:5px}
+.tag{font-size:12px;font-weight:600;line-height:1;padding:5px 8px;border-radius:8px;color:var(--text-2);background:rgba(2,5,16,.42);box-shadow:inset 0 0 0 1px var(--hair);white-space:nowrap}
+.tag b{font-weight:800;color:var(--ivory)}
+.tag.none{opacity:.5}
+.pgp{font-size:18px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pft{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 15px;font-size:18px;font-weight:800;font-variant-numeric:tabular-nums}
+.pft .tfbtn,.pft .lab{font-size:13.5px;font-weight:800;color:var(--gold)}
 
 /* part end + final */
 .result{display:flex;flex-direction:column;gap:14px}
@@ -363,10 +438,23 @@ a.btn{text-decoration:none}
 @media (max-width:370px){
   .prow{grid-template-columns:minmax(0,1fr) 46px 42px 46px 42px;gap:5px;padding-left:10px}
   .brand{font-size:23px}
+  .sg{font-size:12.5px;padding:0 1px}
+  .yt{font-size:13px}
+  .yt th,.yt td{padding-inline:4px}
+  .yt thead th{font-size:12px}
+  .yt tfoot td{font-size:14px}
+  .gcell{gap:7px}
+  .gn{font-size:12.5px}
 }
 @media (max-width:340px){
-  .tks{gap:3px}
-  .tk{width:9px;height:9px}
+  .tk{width:15px;height:15px}
+  .pl .nm{font-size:12px}
+  .g .b{gap:5px;font-size:11.5px}
+  .sg{font-size:11.5px;padding:0 1px}
+  .lc span{font-size:10px}
+  .g{padding:11px 8px 11px 10px}
+  .g .t{font-size:16px}
+  .phd .tks.big .tk{width:18px;height:18px}
   .prow{grid-template-columns:minmax(0,1fr) 42px 34px 42px 38px;gap:4px;padding:8px 6px 8px 8px}
   .rn{font-size:15px}
   .num{font-size:21px}
@@ -379,6 +467,11 @@ a.btn{text-decoration:none}
 <div class="fx" aria-hidden="true"></div>
 <canvas id="stars" aria-hidden="true"></canvas>
 <div id="splash" class="splash" aria-hidden="true"><img src="assets/senova-splash.jpg" alt="" decoding="async"></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <linearGradient id="g-au" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF3CC"/><stop offset=".48" stop-color="#E0B95F"/><stop offset="1" stop-color="#966A22"/></linearGradient>
+  <linearGradient id="g-em" x1=".2" y1="0" x2=".8" y2="1"><stop offset="0" stop-color="#8CFFD0"/><stop offset=".45" stop-color="#1FB97A"/><stop offset="1" stop-color="#075036"/></linearGradient>
+  <radialGradient id="g-ru" cx=".36" cy=".28" r=".85"><stop offset="0" stop-color="#FF9DAA"/><stop offset=".38" stop-color="#E0304B"/><stop offset="1" stop-color="#5E0A1C"/></radialGradient>
+</defs></svg>
 <div id="app" class="wrap" lang="tr"></div>
 <div id="sheet" lang="tr"></div>
 <div id="toast" class="toast" lang="tr" role="status" aria-live="polite" hidden></div>
@@ -388,22 +481,36 @@ a.btn{text-decoration:none}
 'use strict';
 
 /* ---------- kurallar ---------- */
-const H = '<i class="h">♥︎</i>';
 const GAMES = [
-  {k:'koz',   ad:'Koz',         birim:50,   toplam:13, ne:'el',    tur:'koz',  u:'El başı +50',               ix:'♠︎'+H+'♦︎♣︎'},
-  {k:'el',    ad:'El Almaz',    birim:-50,  toplam:13, ne:'el',    tur:'ceza', u:'El başı −50',               ix:'13'},
-  {k:'kupa',  ad:'Kupa Almaz',  birim:-30,  toplam:13, ne:'kupa',  tur:'ceza', u:'Kupa başı −30',             ix:H},
-  {k:'erkek', ad:'Erkek Almaz', birim:-60,  toplam:8,  ne:'erkek', tur:'ceza', u:'Papaz, vale başı −60',      ix:'K·J'},
-  {k:'kiz',   ad:'Kız Almaz',   birim:-100, toplam:4,  ne:'kız',   tur:'ceza', u:'Kız başı −100',             ix:'Q'},
-  {k:'son',   ad:'Son İki',     birim:-180, toplam:2,  ne:'el',    tur:'ceza', u:'Son iki el, el başı −180',  ix:'12·13'},
-  {k:'rifki', ad:'Rıfkı',       birim:-320, toplam:1,  ne:'rıfkı', tur:'ceza', u:'Kupa papazı −320',          ix:'K'+H},
+  {k:'koz',   ad:'Koz',         birim:50,   toplam:13, ne:'el',    tur:'koz'},
+  {k:'el',    ad:'El Almaz',    birim:-50,  toplam:13, ne:'el',    tur:'ceza'},
+  {k:'kupa',  ad:'Kupa Almaz',  birim:-30,  toplam:13, ne:'kupa',  tur:'ceza'},
+  {k:'erkek', ad:'Erkek Almaz', birim:-60,  toplam:8,  ne:'erkek', tur:'ceza'},
+  {k:'kiz',   ad:'Kız Almaz',   birim:-100, toplam:4,  ne:'kız',   tur:'ceza'},
+  {k:'son',   ad:'Son İki',     birim:-180, toplam:2,  ne:'el',    tur:'ceza'},
+  {k:'rifki', ad:'Rıfkı',       birim:-320, toplam:1,  ne:'rıfkı', tur:'ceza'},
 ];
 const G = Object.fromEntries(GAMES.map(g => [g.k, g]));
 const HANDS = 20, KOZ_HAK = 2, CEZA_HAK = 3, CEZA_MAX = 2;
+/* her oyunun kâğıtları */
+const SUIT = {s:'♠︎', h:'♥︎', d:'♦︎', c:'♣︎'};
+const kart = (r, t, x) => `<span class="mc${t==='h'||t==='d' ? ' r' : ''}${x ? ' '+x : ''}">${r ? `<b>${r}</b>` : ''}<i>${SUIT[t]}</i></span>`;
+const ARKA = '<span class="mc back"></span>';
+const art = (inner, cls) => `<span class="art${cls ? ' '+cls : ''}" aria-hidden="true">${inner}</span>`;
+const ART = {
+  koz:   art(kart('A','s')+kart('A','h')+kart('A','c')+kart('A','d'), 'fan'),
+  el:    art(ARKA+ARKA+ARKA, 'three'),
+  kupa:  art(kart('','h','pip')+kart('','h','pip')),
+  erkek: art(kart('K','s')+kart('J','d')),
+  kiz:   art(kart('Q','c')+kart('Q','h')),
+  son:   art(ARKA+'<span class="mc back"><b>2</b></span>'),
+  rifki: art(kart('K','h','king')),
+};
+const GIZLI = '<span class="hid" role="img" aria-label="Gizli"><i></i><i></i><i></i></span>';
 const DEFAULT_NAMES = ['Baba','Ali','Tosko','Maymun'];
 const KEY = 'king-yazboz-v1';
 const MARK = 'assets/senova-mark.jpg';
-const VERSION = '1.4';
+const VERSION = '1.5';
 const APP_URL = 'https://oguzhan7796-create.github.io/king-yazboz/';
 const DISMISS_KEY = 'king-yazboz-install-dismissed';
 
@@ -469,6 +576,7 @@ function saveLocal(){ try{ localStorage.setItem(KEY, JSON.stringify(state)); }ca
 
 let state = fresh();
 let ui = blankUi();
+let kisi = null;   // yazbozda seçili kişi, null: herkes
 function blankUi(){ return {pick:null, counts:[0,0,0,0], rifki:null, edit:null, sheet:null, last:null, showTotals:false}; }
 
 /* ---------- hesaplar ---------- */
@@ -491,11 +599,10 @@ function availability(p, by, exclude){
   const u = usage(p, exclude);
   const kozLeft = KOZ_HAK - u.koz[by], cezaLeft = CEZA_HAK - u.ceza[by];
   const list = GAMES.map(g => {
-    if(g.k==='koz') return {g, ok:kozLeft>0, info: kozLeft>0 ? `${kozLeft} koz hakkı var` : 'Koz hakkı bitti'};
-    const typeLeft = CEZA_MAX - (u.type[g.k]||0);
-    if(typeLeft<=0) return {g, ok:false, info:'2 kez oynandı'};
-    if(cezaLeft<=0) return {g, ok:false, info:'Ceza hakkı bitti'};
-    return {g, ok:true, info: typeLeft===2 ? '2 kez kaldı' : '1 kez kaldı'};
+    if(g.k==='koz') return {g, ok:kozLeft>0, left:kozLeft, info: kozLeft>0 ? `${kozLeft} hak` : 'Hakkı bitti'};
+    const left = CEZA_MAX - (u.type[g.k]||0);
+    if(left<=0) return {g, ok:false, left, info:'Bitti'};
+    return {g, ok:cezaLeft>0, left, info: cezaLeft>0 ? `${left} kez` : 'Hakkı bitti'};
   });
   return {list, kozLeft, cezaLeft};
 }
@@ -607,13 +714,20 @@ function renderSetup(){
   ${credit()}`;
 }
 
-/* kalan haklar: 2 üçgen koz, 3 yuvarlak ceza; kullanılanın üstü çizilir */
+/* kalan haklar: 2 üçgen koz, 3 yuvarlak ceza */
+const TAS = {
+  koz:'<path class="bezel" d="M12 3 21.6 20H2.4z" fill="url(#g-em)"/><path d="M12 5.2v9L4.9 18.6z" fill="#fff" opacity=".34"/><path d="M4.9 18.6 12 14.2l7.1 4.4z" fill="#000" opacity=".24"/>',
+  kozBos:'<path class="sock" d="M12 3 21.6 20H2.4z"/>',
+  ceza:'<circle class="bezel" cx="12" cy="12" r="9.4" fill="url(#g-ru)"/><circle cx="12" cy="12" r="5.9" fill="none" stroke="#fff" stroke-width="1" opacity=".24"/><ellipse cx="9" cy="7.7" rx="3.3" ry="1.7" transform="rotate(-28 9 7.7)" fill="#fff" opacity=".7"/>',
+  cezaBos:'<circle class="sock" cx="12" cy="12" r="9.4"/>',
+};
 function tokens(kozUsed, cezaUsed, big){
-  const one = (cls, shape, used) => `<svg class="tk ${cls}${used ? ' used' : ''}" viewBox="0 0 14 14">${shape}${used ? '<path d="M1.5 12.5 12.5 1.5"/>' : ''}</svg>`;
-  let tri = '', cir = '';
-  for(let i=0;i<KOZ_HAK;i++) tri += one('koz', '<path d="M7 1.6 13 12.2H1z"/>', i<kozUsed);
-  for(let i=0;i<CEZA_HAK;i++) cir += one('ceza', '<circle cx="7" cy="7" r="5.6"/>', i<cezaUsed);
-  return `<span class="tks${big ? ' big' : ''}" role="img" aria-label="${KOZ_HAK-kozUsed} koz, ${CEZA_HAK-cezaUsed} ceza hakkı kaldı"><span class="tg">${tri}</span><span class="tg">${cir}</span></span>`;
+  const row = (n, used, dolu, bos) => {
+    let h = '';
+    for(let i=0;i<n;i++) h += `<svg class="tk" viewBox="0 0 24 24">${i<n-used ? dolu : bos}</svg>`;
+    return `<span class="tg">${h}</span>`;
+  };
+  return `<span class="tks${big ? ' big' : ''}" role="img" aria-label="${KOZ_HAK-kozUsed} koz, ${CEZA_HAK-cezaUsed} ceza hakkı kaldı">${row(KOZ_HAK, kozUsed, TAS.koz, TAS.kozBos)}${row(CEZA_HAK, cezaUsed, TAS.ceza, TAS.cezaBos)}</span>`;
 }
 /* part sürerken toplamlar gizli, part bitince açık */
 function totalsOpen(p){ return ui.showTotals || p.hands.length>=HANDS; }
@@ -624,7 +738,7 @@ function renderStrip(p, turn){
     <button class="pl ${pid===turn?'turn':''}" data-act="toggle-totals">
       <span class="nm">${nm(pid)}</span>
       ${tokens(u.koz[pid], u.ceza[pid])}
-      ${open ? `<span class="sc ${sgn(t[pid])}">${fmt(t[pid])}</span>` : '<span class="sc hid" aria-label="Toplam gizli">•••</span>'}
+      ${open ? `<span class="sc ${sgn(t[pid])}">${fmt(t[pid])}</span>` : `<span class="sc">${GIZLI}</span>`}
       ${m.count ? `<span class="mp">maç ${fmtP(m.pts[pid])} p</span>` : ''}
     </button>`).join('')}</div>`;
 }
@@ -659,8 +773,8 @@ function renderEntry(idx){
     const av = availability(p, by, isEdit ? idx : -1);
     const btns = av.list.map(a => `
       <button class="g ${a.g.tur}" data-act="pick" data-g="${a.g.k}" ${a.ok?'':'disabled'}>
-        <span class="ix" aria-hidden="true">${a.g.ix}</span>
-        <span class="t">${a.g.ad}</span><span class="b">${a.info}</span>
+        <span class="tx"><span class="t">${a.g.ad}</span><span class="b"><span class="pips" aria-hidden="true">${[0,1].map(i => `<i class="${i<a.left?'':'o'}"></i>`).join('')}</span>${a.info}</span></span>
+        ${ART[a.g.k]}
       </button>`).join('');
     return `<section class="card" id="entry">
       <div class="entry-head"><div><div class="eyebrow">${head}</div><h2>${nm(by)} seçiyor</h2></div>${isEdit ? cancel : undoBtn()}</div>
@@ -718,13 +832,38 @@ function renderLeft(p){
   const u = usage(p, -1);
   const items = [{ad:'Koz', left:4*KOZ_HAK - u.kozAll}]
     .concat(GAMES.filter(g => g.k!=='koz').map(g => ({ad:g.ad.replace(' Almaz',''), left:CEZA_MAX - (u.type[g.k]||0)})));
-  return `<div class="left"><span class="lbl">Partta kalan</span>${items.map(x => `<span class="pill ${x.left?'':'gone'}">${x.ad}<b>${x.left}</b></span>`).join('')}</div>`;
+  return `<div class="left"><span class="lbl">Partta kalan</span>${items.map(x => `<div class="lc ${x.left?'':'gone'}"><span>${x.ad}</span><b>${x.left}</b></div>`).join('')}</div>`;
+}
+
+function renderFilter(){
+  const b = (v, label) => `<button class="sg" data-act="filter" ${v===null ? '' : `data-p="${v}"`} aria-pressed="${kisi===v}">${label}</button>`;
+  return `<div class="seg" role="group" aria-label="Kişiye göre göster">${b(null,'Herkes')}${state.seats.map(pid => b(pid, nm(pid))).join('')}</div>`;
+}
+/* tek kişinin dökümü: hangi oyundan ne aldı */
+function renderPerson(p, pid, open){
+  const u = usage(p, -1), total = partTotals(p)[pid];
+  const rows = GAMES.map(g => {
+    const list = p.hands.map((h,i) => ({c:h.c[pid], no:i+1, g:h.g})).filter(x => x.g===g.k);
+    if(!list.length) return '';
+    const adet = sumOf(list.map(x => x.c)), puan = adet*g.birim;
+    const ozet = !adet ? 'almadı' : g.k==='rifki' ? `${adet} kez` : `${adet} ${g.ne}`;
+    return `<li class="pgr">${ART[g.k]}
+      <div class="pgm"><span class="pgn">${g.ad}<em>${ozet}</em></span>
+        <span class="tags">${list.map(x => `<span class="tag ${x.c?'':'none'}">${x.no}. elde <b>${x.c}</b></span>`).join('')}</span></div>
+      <span class="pgp ${sgn(puan)}">${fmt(puan)}</span></li>`;
+  }).join('');
+  return `<div class="tablewrap">
+    <div class="phd"><span class="phn gold-text">${nm(pid)}</span>${tokens(u.koz[pid], u.ceza[pid], true)}</div>
+    <ul class="pgl">${rows}</ul>
+    <div class="pft">${p.hands.length>=HANDS ? '<span class="lab">Toplam</span>' : `<button class="tfbtn" data-act="toggle-totals">Toplam ${open ? ICON.eyeOff : ICON.eye}</button>`}${open ? `<span class="${sgn(total)}">${fmt(total)}</span>` : GIZLI}</div>
+  </div>`;
 }
 
 function renderHistory(p){
   const head = `<div class="tablehead"><h3 class="gold-text">Yazboz</h3></div>`;
   if(!p.hands.length) return '';
   const t = partTotals(p), open = totalsOpen(p);
+  if(kisi!==null) return head + renderFilter() + renderPerson(p, kisi, open);
   const rows = p.hands.map((h,i) => {
     const pts = handPoints(h), g = G[h.g];
     return `<tr data-act="edit" data-i="${i}" class="${ui.edit===i?'editing':''}">
@@ -732,10 +871,10 @@ function renderHistory(p){
       ${state.seats.map(pid => `<td class="${sgn(pts[pid])}">${pts[pid]===0 ? '<span class="z">0</span>' : fmt(pts[pid])}</td>`).join('')}
     </tr>`;
   }).join('');
-  return `${head}<div class="tablewrap"><table class="yt">
-    <thead><tr><th>El</th>${state.seats.map(pid => `<th>${nm(pid)}</th>`).join('')}</tr></thead>
+  return `${head}${renderFilter()}<div class="tablewrap"><table class="yt">
+    <thead><tr><th>El</th>${state.seats.map(pid => `<th><button class="thb" data-act="filter" data-p="${pid}">${nm(pid)}</button></th>`).join('')}</tr></thead>
     <tbody>${rows}</tbody>
-    <tfoot><tr><td>${p.hands.length>=HANDS ? 'Toplam' : `<button class="tfbtn" data-act="toggle-totals">Toplam ${open ? ICON.eyeOff : ICON.eye}</button>`}</td>${state.seats.map(pid => open ? `<td class="${sgn(t[pid])}">${fmt(t[pid])}</td>` : '<td class="hid">•••</td>').join('')}</tr></tfoot>
+    <tfoot><tr><td>${p.hands.length>=HANDS ? 'Toplam' : `<button class="tfbtn" data-act="toggle-totals">Toplam ${open ? ICON.eyeOff : ICON.eye}</button>`}</td>${state.seats.map(pid => open ? `<td class="${sgn(t[pid])}">${fmt(t[pid])}</td>` : `<td>${GIZLI}</td>`).join('')}</tr></tfoot>
   </table></div>`;
 }
 
@@ -934,7 +1073,7 @@ const A = {
   'rename'(el,p){ ui.sheet = {type:'names', focus:p}; render(); },
   'start'(){
     const st = state.setupStarter ?? state.seats[0];
-    state.parts = [{starter:st, hands:[]}]; state.phase = 'playing'; ui = blankUi(); commit(); scrollTop();
+    state.parts = [{starter:st, hands:[]}]; state.phase = 'playing'; ui = blankUi(); kisi = null; commit(); scrollTop();
     toast(`Oyun başladı. İlk eli ${state.names[st]} seçiyor`);
   },
   'pick'(el){
@@ -942,6 +1081,11 @@ const A = {
     if(ui.edit!==null){ const h = part().hands[ui.edit]; if(h && h.g===k){ if(k==='rifki') ui.rifki = h.c.indexOf(1); else ui.counts = h.c.slice(); } }
     render();
     const first = $('#cnt-'+state.seats[0]); if(first && window.matchMedia && matchMedia('(hover:hover)').matches) first.focus();
+  },
+  'filter'(el,p){
+    const once = $('.seg').getBoundingClientRect().top;
+    kisi = p; render();
+    const seg = $('.seg'); if(seg) window.scrollBy(0, seg.getBoundingClientRect().top - once);
   },
   'toggle-totals'(){ ui.showTotals = !ui.showTotals; render(); },
   'unpick'(){ ui.pick = null; render(); },
@@ -954,7 +1098,7 @@ const A = {
   'cancel-edit'(){ ui = blankUi(); render(); },
   'next-part'(){
     const prev = part(); state.parts.push({starter:nextSeat(prev.starter), hands:[]});
-    ui = blankUi(); commit(); scrollTop();
+    ui = blankUi(); kisi = null; commit(); scrollTop();
     toast(`${state.parts.length}. part: ${state.names[part().starter]} başlıyor`);
   },
   'finish'(){ state.phase = 'final'; ui = blankUi(); commit(); scrollTop(); },
@@ -991,13 +1135,13 @@ const A = {
     const last = part();
     const next = {...fresh(), names:state.names.slice(), seats:state.seats.slice()};
     next.setupStarter = last ? nextSeat(last.starter) : next.seats[0];
-    state = next; ui = blankUi(); commit(); scrollTop();
+    state = next; ui = blankUi(); kisi = null; commit(); scrollTop();
   },
   'ask-reset'(){
     ui.sheet = {type:'confirm', title:'Her şey sıfırlansın mı?', body:'Tüm skorlar silinir. İsimler Baba, Ali, Tosko, Maymun ve oturma sırası ilk haline döner. Bu geri alınamaz.', yes:'Sıfırla', act:'do-reset', danger:true};
     render();
   },
-  'do-reset'(){ state = fresh(); ui = blankUi(); commit(); scrollTop(); toast('Her şey sıfırlandı'); },
+  'do-reset'(){ state = fresh(); ui = blankUi(); kisi = null; commit(); scrollTop(); toast('Her şey sıfırlandı'); },
   'install'(){ ui.sheet = {type:'install'}; render(); },
   'install-now'(){
     if(deferredPrompt && !embedded) A['do-install']();
