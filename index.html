@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- King Yazboz 1.10 · © 2026 Senova Games -->
+<!-- King Yazboz 1.11 · © 2026 Senova Games -->
 <html lang="tr">
 <head>
 <meta charset="utf-8">
@@ -273,11 +273,12 @@ button.koz:not([disabled]):active,button.oyun:not([disabled]):active{transform:t
 .sahip.yok::before{background:none}
 .satirlar{display:flex;flex-direction:column;gap:9px}
 .prow{
-  display:grid;grid-template-columns:46px minmax(0,1fr) 56px 48px 56px;align-items:center;gap:7px;padding:10px 10px 10px 12px;border-radius:18px;
+  display:grid;grid-template-columns:36px minmax(0,1fr) 50px 36px 50px 58px;align-items:center;gap:6px;padding:11px 9px 11px 10px;border-radius:18px;
   background:linear-gradient(90deg,rgba(var(--rgb),.27),rgba(var(--rgb),.03) 64%),#0E1733;box-shadow:inset 0 0 0 1px rgba(var(--rgb),.34);
 }
-.pn{display:flex;flex-direction:column;gap:1px;min-width:0;padding-left:3px}
-.rn{font-weight:700;font-size:18.5px;line-height:1.15;overflow-wrap:anywhere}
+.prow .muhur{width:36px;height:36px;border-width:2px} .prow .muhur b{font-size:16.5px}
+.pn{display:flex;flex-direction:column;gap:1px;min-width:0;padding-left:1px}
+.rn{font-weight:700;font-size:17.5px;line-height:1.15;overflow-wrap:anywhere}
 .pts{font-weight:700;font-variant-numeric:tabular-nums;font-size:15px;line-height:1.2}
 .step{height:56px;border-radius:16px;font-size:32px;font-weight:600;line-height:1;cursor:pointer;padding:0 0 3px}
 .step.minus{border:1.5px solid rgba(255,255,255,.5);background:rgba(255,255,255,.04);color:#fff}
@@ -290,13 +291,13 @@ button.koz:not([disabled]):active,button.oyun:not([disabled]):active{transform:t
 }
 .num:focus{border-color:rgb(var(--rgb));background:rgba(0,0,0,.3);outline:none}
 .num::-webkit-outer-spin-button,.num::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
-.kalan{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:48px;padding:0 4px;font-weight:600;font-size:16px;line-height:1.25;color:var(--ivory)}
-.kalan>div{display:flex;gap:6px;flex:none}
-.kalan button{width:46px;height:46px;padding:0;border:0;background:none;display:grid;place-items:center;cursor:pointer}
-.kalan .muhur{width:40px;height:40px} .kalan .muhur b{font-size:18px}
-.kalan button:active{transform:scale(.94)}
-.kalan.tamam{visibility:hidden}
-.kalan.fazla{color:var(--rose);justify-content:center;text-align:center}
+/* kalanların hepsini bu kişiye yaz */
+.kalver{height:56px;padding:0;border-radius:16px;border:1.5px solid rgb(var(--rgb));background:rgba(var(--rgb),.16);color:#fff;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;line-height:1}
+.kalver small{font-size:12.5px;font-weight:600;color:rgb(var(--rgb))} .kalver b{font-size:20px;font-weight:800;font-variant-numeric:tabular-nums}
+.kalver:active{transform:translateY(1px);background:rgba(var(--rgb),.34)}
+.kalver.geri{border-style:dashed;background:none;color:rgb(var(--rgb))}
+.kalver.off{visibility:hidden}
+.kalan.fazla{min-height:44px;display:flex;align-items:center;font-weight:600;font-size:16px;line-height:1.25;color:var(--rose);justify-content:center;text-align:center}
 .kaydet{position:sticky;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:4;width:100%;height:60px;flex:none;padding:0;border:0;border-radius:17px;overflow:hidden;cursor:pointer;
   background:#22305F;box-shadow:inset 0 0 0 1px var(--rim),0 14px 26px -12px #000;font-weight:700;font-size:18px;color:var(--ivory)}
 .kaydet .dolu{position:absolute;inset:0;display:grid;place-items:center;background:var(--gold-grad);color:var(--ink-on-gold);-webkit-clip-path:inset(0 calc(100% - var(--p,0%)) 0 0);clip-path:inset(0 calc(100% - var(--p,0%)) 0 0);transition:clip-path .25s ease,-webkit-clip-path .25s ease}
@@ -570,7 +571,9 @@ a.btn{text-decoration:none}
 :where(body.boy3) .kalanlar{height:47px;padding:8px 4px 2px;margin-top:2px}
 :where(body.boy3) .kalanlar b{font-size:17px}
 :where(body.kisa) .prow{padding-block:7px}
-:where(body.kisa) .step,:where(body.kisa) .num{height:52px}
+:where(body.kisa) .step,:where(body.kisa) .num,:where(body.kisa) .kalver{height:52px}
+:where(body:not(.kisa)) .step,:where(body:not(.kisa)) .num,:where(body:not(.kisa)) .kalver{height:64px}
+:where(body:not(.kisa)) .satirlar{gap:11px}
 :where(body.kisa) .bk .muhur{width:50px;height:50px}
 :where(body.kisa) .bk .muhur b{font-size:23px}
 :where(body.kisa) .bk .yuz{gap:5px}
@@ -585,10 +588,10 @@ a.btn{text-decoration:none}
   .wrap{padding-left:max(12px,env(safe-area-inset-left,0px));padding-right:max(12px,env(safe-area-inset-right,0px))}
   .brand{font-size:21px}
   .oyun .ad{font-size:13.5px}
-  .prow{grid-template-columns:40px minmax(0,1fr) 50px 42px 50px;gap:5px;padding-inline:9px 8px}
-  .prow .muhur{width:40px;height:40px}
-  .rn{font-size:17px}
-  .kalan{font-size:15px} .kalan>div{gap:0}
+  .prow{grid-template-columns:30px minmax(0,1fr) 46px 34px 46px 52px;gap:5px;padding-inline:8px 7px}
+  .prow .muhur{width:30px;height:30px} .prow .muhur b{font-size:14px}
+  .rn{font-size:16px} .num{font-size:26px}
+  .kalver small{font-size:12px}
   .yt{font-size:14.5px} .yt thead th{font-size:12px} .yt tfoot td{font-size:15px} .gn{font-size:13.5px} .gcell{gap:4px} .hn{width:16px;font-size:13px} .yt th:first-child,.yt td:first-child{padding-left:7px} .yt th:first-child{width:34.5%} .yt th:last-child,.yt td:last-child{padding-right:3px}
 }
 @media (max-width:340px){
@@ -596,7 +599,9 @@ a.btn{text-decoration:none}
   .tk{width:12.5px;height:12.5px} .tks{gap:4px}
   .masabtn{padding:0 9px;font-size:13.5px;gap:5px}
   .oyun .ad{font-size:12.5px}
-  .rn{font-size:15.5px} .muhur.sm{width:28px;height:28px}
+  .prow{grid-template-columns:26px minmax(0,1fr) 42px 30px 42px 46px;gap:4px;padding-inline:6px} .prow .muhur{width:26px;height:26px} .prow .muhur b{font-size:12px}
+  .rn{font-size:14.5px} .num{font-size:24px} .kalver small{font-size:11px} .kalver b{font-size:18px}
+  .muhur.sm{width:28px;height:28px}
   .tks.big .tk{width:19px;height:19px}
   .icon{width:38px}
   .seatname{font-size:17px}
@@ -654,7 +659,7 @@ const GIZLI = '<span class="hid" role="img" aria-label="Gizli"><i></i><i></i><i>
 const DEFAULT_NAMES = ['Baba','Ali','Tosko','Maymun'];
 const KEY = 'king-yazboz-v1';
 const MARK = 'assets/senova-mark.jpg';
-const VERSION = '1.10';
+const VERSION = '1.11';
 const APP_URL = 'https://oguzhan7796-create.github.io/king-yazboz/';
 const DISMISS_KEY = 'king-yazboz-install-dismissed';
 
@@ -735,7 +740,7 @@ let kimlik = null, canli = null, yerel = null;            // bu cihaz, sunucudak
 let izleme = false, ayri = false;                         // izliyor mu, kendi oyununa mı ayrıldı
 let akis = null, akisZaman = null, ilkMesaj = true, kopuk = false, kopukZaman = null;
 let bekleyen = false, yolda = false, sirada = false, hatali = false, tekrarZaman = null;
-function blankUi(){ return {pick:null, counts:[0,0,0,0], rifki:null, edit:null, sheet:null, yeni:null, showTotals:false}; }
+function blankUi(){ return {pick:null, counts:[0,0,0,0], rifki:null, edit:null, sheet:null, yeni:null, dolgu:null, showTotals:false}; }
 
 /* ---------- hesaplar ---------- */
 const part = () => state.parts[state.parts.length-1];
@@ -814,6 +819,7 @@ function render(){
   const app = $('#app');
   const gecmisMi = sekme==='gecmis' && !yazimda();
   app.innerHTML = gecmisMi ? renderGecmis() : state.phase==='setup' ? renderSetup() : state.phase==='final' ? renderFinal() : renderGame();
+  if(ui.pick && ui.pick!=='rifki' && yazimda()) kalanYaz(G[ui.pick], statusInfo(G[ui.pick], ui.counts));
   app.classList.toggle('navli', !yazimda());
   document.body.dataset.ekran = gecmisMi ? 'gecmis' : state.phase;
   renderSheet();
@@ -998,13 +1004,14 @@ function renderEntry(idx){
       <button class="step minus" data-act="dec" data-p="${pid}" aria-label="${nm(pid)} bir azalt" ${c<=0?'disabled':''}>−</button>
       <input class="num" id="cnt-${pid}" data-p="${pid}" type="number" inputmode="numeric" pattern="[0-9]*" min="0" max="${n}" value="${c}" aria-label="${nm(pid)}: ${g.ne} sayısı">
       <button class="step plus" data-act="inc" data-p="${pid}" aria-label="${nm(pid)} bir artır" ${st.rem<=0?'disabled':''}>+</button>
+      <button id="kal-${pid}" data-p="${pid}"></button>
     </div>`;
   }).join('');
   const [h, f] = n>8 ? [40,15] : n>4 ? [50,16] : [60,22];
   return `${top}
     <div class="tepsi" aria-hidden="true"><div id="tepsi" style="--n:${n};--h:${h}px;--f:${f}px">${tepsiHtml(g)}</div></div>
     <div class="satirlar">${rows}</div>
-    <div id="kalan">${kalanHtml(g, st)}</div>
+    <div id="kalan"></div>
     ${kaydetBtn(st.rem, kaydetYuzde(g, st), kaydetYazi(g, st))}`;
 }
 /* dağıtılan kâğıtlar kimdeyse onun mührünün üstünde durur */
@@ -1024,10 +1031,17 @@ function tepsiHtml(g){
   for(;i<=g.toplam;i++) ust += '<span class="yk bos"></span>';
   return ust + (alt || '<span class="sahip yok"></span>');
 }
-function kalanHtml(g, st){
-  if(st.rem<0) return `<div class="kalan fazla" role="status">${st.text}</div>`;
-  return `<div class="kalan ${st.rem ? '' : 'tamam'}"><span>Kalan ${st.rem} ${g.ne} kimin?</span><div>${state.seats.map(pid =>
-    `<button data-act="fill" data-p="${pid}" aria-label="Kalanların hepsi ${nm(pid)}">${muhur(pid)}</button>`).join('')}</div></div>`;
+/* satırın sonundaki düğme: kalanların hepsini o kişiye yazar, yanlış basıldıysa geri alır */
+function kalanYaz(g, st){
+  state.seats.forEach(pid => {
+    const el = $('#kal-'+pid); if(!el) return;
+    const geri = st.rem===0 && !!ui.dolgu && ui.dolgu.p===pid, varMi = st.rem>0;
+    el.className = 'kalver'+(geri ? ' geri' : varMi ? '' : ' off'); el.disabled = !geri && !varMi;
+    el.dataset.act = geri ? 'fill-geri' : 'fill';
+    el.innerHTML = geri ? `${ICON.undo}<small>geri</small>` : `<small>kalan</small><b>+${Math.max(0, st.rem)}</b>`;
+    el.setAttribute('aria-label', geri ? `${state.names[pid]}, kalanı geri al` : `Kalan ${Math.max(0, st.rem)} ${g.ne}, hepsi ${state.names[pid]}`);
+  });
+  const u = $('#kalan'); if(u) u.innerHTML = st.rem<0 ? `<div class="kalan fazla" role="status">${st.text}</div>` : '';
 }
 const kaydetAdi = () => ui.edit!==null ? 'Düzeltmeyi kaydet' : 'Eli kaydet';
 const kaydetYuzde = (g, st) => Math.min(100, Math.round((g.toplam-st.rem)/g.toplam*1000)/10);
@@ -1048,7 +1062,7 @@ function updateLive(){
     const dec = $(`[data-act="dec"][data-p="${pid}"]`); if(dec) dec.disabled = c<=0;
   });
   const t = $('#tepsi'); if(t) t.innerHTML = tepsiHtml(g);
-  const k = $('#kalan'); if(k) k.innerHTML = kalanHtml(g, st);
+  kalanYaz(g, st);
   const sv = $('#save');
   if(sv){
     sv.className = kaydetCls(st.rem); sv.setAttribute('aria-disabled', String(st.rem!==0));
@@ -1412,7 +1426,7 @@ const A = {
     toast(`Oyun başladı. İlk eli ${state.names[st]} seçiyor`);
   },
   'pick'(el){
-    const k = el.dataset.g; ui.pick = k; ui.rifki = null; ui.counts = [0,0,0,0];
+    const k = el.dataset.g; ui.pick = k; ui.rifki = null; ui.counts = [0,0,0,0]; ui.dolgu = null;
     if(ui.edit!==null){ const h = part().hands[ui.edit]; if(h && h.g===k){ if(k==='rifki') ui.rifki = h.c.indexOf(1); else ui.counts = h.c.slice(); } }
     render(); scrollTop();
     secimBildir();
@@ -1422,9 +1436,10 @@ const A = {
   'kisi-sec'(el,p){ kisi = p; if(sekme!=='kisi'){ sekme = 'kisi'; render(); scrollTop(); } else render(); },
   'toggle-totals'(){ ui.showTotals = !ui.showTotals; render(); },
   'unpick'(){ ui.pick = null; render(); scrollTop(); secimBildir(); },
-  'inc'(el,p){ const g = G[ui.pick]; if(g && sumOf(ui.counts)<g.toplam){ ui.counts[p]++; ui.yeni = p; updateLive(); } },
-  'dec'(el,p){ if(ui.counts[p]>0){ ui.counts[p]--; ui.yeni = null; updateLive(); } },
-  'fill'(el,p){ const g = G[ui.pick]; const rem = g ? g.toplam - sumOf(ui.counts) : 0; if(rem>0){ ui.counts[p] += rem; ui.yeni = p; updateLive(); } },
+  'inc'(el,p){ const g = G[ui.pick]; if(g && sumOf(ui.counts)<g.toplam){ ui.counts[p]++; ui.yeni = p; ui.dolgu = null; updateLive(); } },
+  'dec'(el,p){ if(ui.counts[p]>0){ ui.counts[p]--; ui.yeni = null; ui.dolgu = null; updateLive(); } },
+  'fill'(el,p){ const g = G[ui.pick]; const rem = g ? g.toplam - sumOf(ui.counts) : 0; if(rem>0){ ui.counts[p] += rem; ui.yeni = p; ui.dolgu = {p, n:rem}; updateLive(); } },
+  'fill-geri'(el,p){ if(ui.dolgu && ui.dolgu.p===p){ ui.counts[p] = Math.max(0, ui.counts[p]-ui.dolgu.n); ui.dolgu = null; ui.yeni = null; updateLive(); } },
   'rifki'(el,p){ ui.rifki = p; render(); },
   'save'(){ saveHand(); },
   'edit'(el,p,i){ if(state.phase==='playing') startEdit(i); },
@@ -1563,7 +1578,7 @@ document.addEventListener('input', e => {
   if(t.classList && t.classList.contains('num')){
     const g = G[ui.pick]; if(!g) return;
     let v = parseInt(t.value, 10); if(isNaN(v) || v<0) v = 0; if(v>g.toplam){ v = g.toplam; t.value = v; }
-    ui.counts[+t.dataset.p] = v; ui.yeni = null; updateLive();
+    ui.counts[+t.dataset.p] = v; ui.yeni = null; ui.dolgu = null; updateLive();
   }
 });
 document.addEventListener('focusin', e => {
