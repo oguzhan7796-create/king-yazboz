@@ -1,12 +1,24 @@
 // King Yazboz · © 2026 Senova Games — çevrimdışı çalışma
-const V = 'king-yazboz-1.6';
-const FONTS = 'king-yazboz-fonts';
+const V = 'king-yazboz-1.7';
+const FONTS = 'king-yazboz-fonts-2';
+const FONT_CSS = 'https://fonts.googleapis.com/css2?family=Cinzel:wght@800&family=Outfit:wght@400;500;600;700;800&display=swap';
 const CORE = ['./', './index.html', './manifest.webmanifest',
   './assets/senova-splash.jpg', './assets/senova-mark.jpg',
   './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png', './icons/favicon-32.png'];
 
+// yazı tipleri de ilk açılışta saklanır; inmezse kurulum yine sürer
+async function fonts() {
+  try {
+    const c = await caches.open(FONTS), r = await fetch(FONT_CSS);
+    if (!r.ok) return;
+    const css = await r.clone().text();
+    await c.put(FONT_CSS, r);
+    const urls = [...new Set(css.match(/https:[^)]+[.]woff2/g) || [])];
+    await Promise.all(urls.map(u => fetch(u).then(f => f.ok && c.put(u, f))));
+  } catch (err) {}
+}
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(V).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
+  e.waitUntil(Promise.all([caches.open(V).then(c => c.addAll(CORE)), fonts()]).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys()
@@ -32,9 +44,9 @@ self.addEventListener('fetch', e => {
     return;
   }
   if (u.hostname === 'fonts.googleapis.com' || u.hostname === 'fonts.gstatic.com') {
-    e.respondWith(caches.open(FONTS).then(c => c.match(r).then(m => {
-      const net = fetch(r).then(res => { c.put(r, res.clone()); return res; }).catch(() => m);
-      return m || net;
-    })));
+    e.respondWith(caches.open(FONTS).then(c => c.match(r, {ignoreVary: true}).then(m => m || fetch(r).then(res => {
+      if (res.ok || res.type === 'opaque') c.put(r, res.clone());
+      return res;
+    }))));
   }
 });
