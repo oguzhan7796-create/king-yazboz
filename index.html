@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- King Yazboz 1.14 · © 2026 Senova Games -->
+<!-- King Yazboz 1.15 · © 2026 Senova Games -->
 <html lang="tr">
 <head>
 <meta charset="utf-8">
@@ -594,6 +594,22 @@ div.yer{cursor:default}
 .levha .dis{font-size:12.5px;font-weight:600;line-height:1;color:var(--text-2)}
 .mrol{position:relative;display:grid;place-items:center}
 .mrol .rol{position:absolute;top:-9px;right:-9px;width:21px;height:21px;font-size:12px}
+/* 3-5-8 el yazma: aldığı ele dokunulur */
+.p358{display:flex;flex-direction:column;gap:9px;padding:11px 10px 10px;border-radius:18px;background:linear-gradient(90deg,rgba(var(--rgb),.27),rgba(var(--rgb),.03) 64%),#0E1733;box-shadow:inset 0 0 0 1px rgba(var(--rgb),.34)}
+.p358 .pbas{display:flex;align-items:center;gap:11px;padding:2px 4px 0 3px}
+.p358 .rn{flex:1;min-width:0;font-size:18px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.p358 .pts{flex:none;font-size:17px}
+.p358 .pts.zero{font-size:14px;font-weight:500}
+.sayilar{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:5px}
+.sayi{height:42px;padding:0;border:0;border-radius:11px;background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1px rgba(255,255,255,.13);color:var(--ivory);font:700 17px/1 var(--font-body);font-variant-numeric:tabular-nums;cursor:pointer}
+.sayi.hedef{box-shadow:inset 0 0 0 2px rgba(var(--rgb),.8);color:rgb(var(--rgb))}
+.sayi[aria-pressed="true"]{background:rgb(var(--rgb));color:#0B1022;box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 6px 16px -6px rgb(var(--rgb))}
+.sayi:active{transform:translateY(1px)}
+.tepsi>div.uc{--h:40px;--f:15px}
+:where(body.kisa) .sayi{height:38px}
+:where(body.cokkisa) .sayi{height:31px;border-radius:9px;font-size:16px}
+:where(body.cokkisa) .p358{padding:8px 9px;gap:6px}
+:where(body.cokkisa) .tepsi>div.uc{--h:30px;--f:12px}
 .alis{position:relative;flex:none;margin-top:8px;padding:17px 14px 11px;border-radius:16px;background:var(--panel-grad);box-shadow:inset 0 0 0 1px var(--rim)}
 .alis>em{position:absolute;top:-9px;left:50%;transform:translateX(-50%);padding:2px 11px;border-radius:99px;background:#0C1533;box-shadow:inset 0 0 0 1px var(--rim);font-style:normal;font-size:12.5px;font-weight:600;line-height:1.1;color:var(--gold);white-space:nowrap}
 .alis ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
@@ -746,7 +762,7 @@ const GIZLI = '<span class="hid" role="img" aria-label="Gizli"><i></i><i></i><i>
 const DEFAULT_NAMES = ['Baba','Ali','Tosko','Maymun'];
 const KEY = 'king-yazboz-v1';
 const MARK = 'assets/senova-mark.jpg';
-const VERSION = '1.14';
+const VERSION = '1.15';
 const APP_URL = 'https://oguzhan7796-create.github.io/king-yazboz/';
 const DISMISS_KEY = 'king-yazboz-install-dismissed';
 
@@ -830,7 +846,7 @@ let kimlik = null, canli = null, yerel = null;            // bu cihaz, sunucudak
 let izleme = false, ayri = false;                         // izliyor mu, kendi oyununa mı ayrıldı
 let akis = null, akisZaman = null, ilkMesaj = true, kopuk = false, kopukZaman = null;
 let bekleyen = false, yolda = false, sirada = false, hatali = false, tekrarZaman = null;
-function blankUi(){ return {pick:null, counts:[0,0,0,0], rifki:null, edit:null, sheet:null, yeni:null, dolgu:null, showTotals:false}; }
+function blankUi(){ return {pick:null, counts:[0,0,0,0], rifki:null, edit:null, sheet:null, yeni:null, dolgu:null, showTotals:false, dokunulan:[]}; }
 
 /* ---------- hesaplar ---------- */
 const part = () => state.parts[state.parts.length-1];
@@ -1103,7 +1119,8 @@ function siraBar(p, n){
 }
 
 /* ---------- masa ---------- */
-const YER = ['ust','sag','alt','sol'];
+/* oyun saat yönünün tersine döner: sıradaki oyuncu oynayanın sağında oturur */
+const YER = ['ust','sol','alt','sag'];
 function renderMasa(p, n){
   const by = chooserOf(p, n), t = partTotals(p), m = standings(), u = usage(p, -1), open = totalsOpen(p);
   /* izleyen ekranda seçilen oyun masanın ortasında görünür */
@@ -1186,18 +1203,19 @@ function renderEntry358(idx){
   const geri = `<button class="iconbtn" data-act="${isEdit ? 'cancel-edit' : 'unpick'}" aria-label="${isEdit ? 'Vazgeç' : 'Masaya dön'}">${ICON.back}</button>`;
   const no = `<div class="kimde c${r.sekiz}"><b>${muhur(r.sekiz,'xs')}<span>${nm(r.sekiz)}${isEdit ? '' : ' dağıttı'}</span></b>${idx+1}. el${isEdit ? ' düzeltiliyor' : ''}</div>`;
   const st = statusInfo(g, ui.counts);
+  /* düzeltirken hepsi, yazarken dokunulanlar ve kendiliğinden dolan üçüncü kişi seçili görünür */
+  const yazili = pid => isEdit || ui.dokunulan.includes(pid) || ui.dokunulan.length>=2;
   const rows = sira.map(pid => {
-    const c = ui.counts[pid], v = c-hd[pid];
-    return `<div class="prow c${pid}"><span class="mrol">${muhur(pid)}<span class="rol r${hd[pid]}" aria-label="${hd[pid]} el almalı">${hd[pid]}</span></span>
-      <div class="pn"><span class="rn">${nm(pid)}</span><span class="pts ${sgn(v)}" id="pts-${pid}">${fmt(v)}</span></div>
-      <button class="step minus" data-act="dec" data-p="${pid}" aria-label="${nm(pid)} bir azalt" ${c<=0?'disabled':''}>−</button>
-      <input class="num" id="cnt-${pid}" data-p="${pid}" type="number" inputmode="numeric" pattern="[0-9]*" min="0" max="${g.toplam}" value="${c}" aria-label="${nm(pid)}: aldığı el">
-      <button class="step plus" data-act="inc" data-p="${pid}" aria-label="${nm(pid)} bir artır" ${st.rem<=0?'disabled':''}>+</button>
-      <button id="kal-${pid}" data-p="${pid}"></button>
+    const c = ui.counts[pid], v = c-hd[pid], var_ = yazili(pid);
+    let sayilar = '';
+    for(let k=0;k<=g.toplam;k++) sayilar += `<button class="sayi${k===hd[pid] ? ' hedef' : ''}" data-act="say" data-p="${pid}" data-n="${k}" aria-pressed="${var_ && k===c}">${k}</button>`;
+    return `<div class="p358 c${pid}">
+      <div class="pbas"><span class="mrol">${muhur(pid,'sm')}<span class="rol r${hd[pid]}" aria-label="${hd[pid]} el almalı">${hd[pid]}</span></span><span class="rn">${nm(pid)}</span>${var_ ? `<span class="pts ${sgn(v)}">${fmt(v)}</span>` : '<span class="pts zero">kaç el aldı?</span>'}</div>
+      <div class="sayilar" role="group" aria-label="${nm(pid)} kaç el aldı">${sayilar}</div>
     </div>`;
   }).join('');
   return `${ustSatir(geri, no, 'Kim kaç el aldı?', '<span></span>')}
-    <div class="tepsi" aria-hidden="true"><div id="tepsi" style="--n:${g.toplam};--h:40px;--f:15px">${tepsiHtml(g, sira)}</div></div>
+    <div class="tepsi" aria-hidden="true"><div id="tepsi" class="uc" style="--n:${g.toplam}">${tepsiHtml(g, sira)}</div></div>
     <div class="satirlar">${rows}</div>
     <div id="kalan"></div>
     ${kaydetBtn(st.rem, kaydetYuzde(g, st), kaydetYazi(g, st))}`;
@@ -1754,7 +1772,15 @@ const A = {
   'yaz358'(){
     if(!is358() || state.phase!=='playing' || part().hands.length>=UBS.el) return;
     ui = blankUi(); ui.pick = '358'; render(); scrollTop();
-    const first = $('.satirlar .num'); if(first && window.matchMedia && matchMedia('(hover:hover)').matches) first.focus();
+  },
+  'say'(el,p){
+    const n = +el.dataset.n; if(!is358() || !(n>=0 && n<=UBS.toplam)) return;
+    ui.counts[p] = n; ui.yeni = n ? p : null;
+    if(!ui.dokunulan.includes(p)) ui.dokunulan.push(p);
+    /* iki kişi yazılınca kalan el üçüncüye kendiliğinden yazılır */
+    const o = oyuncular(), kalan = o.filter(q => !ui.dokunulan.includes(q));
+    if(kalan.length===1) ui.counts[kalan[0]] = Math.max(0, Math.min(UBS.toplam, UBS.toplam - sumOf(o.filter(q => q!==kalan[0]).map(q => ui.counts[q]))));
+    render();
   },
   'pick'(el){
     const k = el.dataset.g; ui.pick = k; ui.rifki = null; ui.counts = [0,0,0,0]; ui.dolgu = null;
@@ -1796,7 +1822,7 @@ const A = {
   'close-sheet'(){ sheetKapat(); },
   async 'yenile'(){
     /* yazılmakta olan el kaybolmasın */
-    if(!izleme && state.phase==='playing') try{ sessionStorage.setItem(TASLAK_KEY, JSON.stringify({id:state.id, el:elSayisi(state), sekme, ui:{pick:ui.pick, counts:ui.counts, rifki:ui.rifki, edit:ui.edit}})); }catch(e){}
+    if(!izleme && state.phase==='playing') try{ sessionStorage.setItem(TASLAK_KEY, JSON.stringify({id:state.id, el:elSayisi(state), sekme, ui:{pick:ui.pick, counts:ui.counts, rifki:ui.rifki, edit:ui.edit, dokunulan:ui.dokunulan}})); }catch(e){}
     else try{ sessionStorage.setItem(TASLAK_KEY, '{}'); }catch(e){}
     toast('Yenileniyor');
     try{ const r = await navigator.serviceWorker.getRegistration(); if(r) await Promise.race([r.update(), new Promise(ok => setTimeout(ok, 3000))]); }catch(e){}
@@ -2711,7 +2737,7 @@ function taslakOku(){
     const d = JSON.parse(t);
     if(d.ui && state.phase==='playing' && d.id===state.id && d.el===elSayisi(state)){
       const ok = is358() ? d.ui.pick==='358' : !!G[d.ui.pick];
-      ui = Object.assign(blankUi(), {pick:ok ? d.ui.pick : null, counts:d.ui.counts.map(Number), rifki:d.ui.rifki, edit:d.ui.edit}); sekme = d.sekme;
+      ui = Object.assign(blankUi(), {pick:ok ? d.ui.pick : null, counts:d.ui.counts.map(Number), rifki:d.ui.rifki, edit:d.ui.edit, dokunulan:Array.isArray(d.ui.dokunulan) ? d.ui.dokunulan.map(Number).filter(n => n>=0 && n<4) : []}); sekme = d.sekme;
     }
   }catch(e){}
   return true;
