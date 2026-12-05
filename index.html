@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- King Yazboz 1.15 · © 2026 Senova Games -->
+<!-- King Yazboz 1.16 · © 2026 Senova Games -->
 <html lang="tr">
 <head>
 <meta charset="utf-8">
@@ -594,6 +594,11 @@ div.yer{cursor:default}
 .levha .dis{font-size:12.5px;font-weight:600;line-height:1;color:var(--text-2)}
 .mrol{position:relative;display:grid;place-items:center}
 .mrol .rol{position:absolute;top:-9px;right:-9px;width:21px;height:21px;font-size:12px}
+/* yeni yazılan elin kart alışverişi bir kez parlar; el yazarken önizleme kaydet düğmesinin altında kalmaz */
+.alis.yeni{animation:alisParla 1.3s ease-out 2}
+@keyframes alisParla{35%{box-shadow:inset 0 0 0 1.5px rgba(240,205,120,.95),0 0 26px -4px rgba(240,205,120,.75)}}
+#alis-onizleme{margin-top:12px;scroll-margin-bottom:96px}
+@media (prefers-reduced-motion:reduce){.alis.yeni{animation:none}}
 /* 3-5-8 el yazma: aldığı ele dokunulur */
 .p358{display:flex;flex-direction:column;gap:9px;padding:11px 10px 10px;border-radius:18px;background:linear-gradient(90deg,rgba(var(--rgb),.27),rgba(var(--rgb),.03) 64%),#0E1733;box-shadow:inset 0 0 0 1px rgba(var(--rgb),.34)}
 .p358 .pbas{display:flex;align-items:center;gap:11px;padding:2px 4px 0 3px}
@@ -762,7 +767,7 @@ const GIZLI = '<span class="hid" role="img" aria-label="Gizli"><i></i><i></i><i>
 const DEFAULT_NAMES = ['Baba','Ali','Tosko','Maymun'];
 const KEY = 'king-yazboz-v1';
 const MARK = 'assets/senova-mark.jpg';
-const VERSION = '1.15';
+const VERSION = '1.16';
 const APP_URL = 'https://oguzhan7796-create.github.io/king-yazboz/';
 const DISMISS_KEY = 'king-yazboz-install-dismissed';
 
@@ -1192,11 +1197,17 @@ const kimden = ad => kimde(ad)+'n';
 /* önceki elde hedefini aşan, eksik kalandan kart alır */
 function alisHtml(){
   const son = sonEl(); if(!son) return '';
-  const h = son.p.hands[son.i], l = kartAlis(h.c, hedefler(son.p, son.i), oyuncular());
+  const h = son.p.hands[son.i];
+  return alisListe(kartAlis(h.c, hedefler(son.p, son.i), oyuncular()), false, alisVurgu);
+}
+/* yeni kaydedilen elin alışverişi masada bir kez parlar */
+let alisVurgu = false;
+function alisListe(l, gelecek, vurgu){
+  const fiil = gelecek ? 'alacak' : 'alır';
   const satir = l.length
-    ? l.map(x => `<li>${muhur(x.alan,'xs')}<span><b>${nm(x.alan)}</b>, ${esc(kimden(state.names[x.veren]))} <b>${x.n} kart</b> alır</span></li>`).join('')
-    : '<li class="hep">Herkes hedefini tuttu, kart verilmez</li>';
-  return `<div class="alis"><em>Kart alışverişi</em><ul>${satir}</ul></div>`;
+    ? l.map(x => `<li>${muhur(x.alan,'xs')}<span><b>${nm(x.alan)}</b>, ${esc(kimden(state.names[x.veren]))} <b>${x.n} kart</b> ${fiil}</span></li>`).join('')
+    : `<li class="hep">Herkes hedefini tuttu, kart ${gelecek ? 'verilmeyecek' : 'verilmez'}</li>`;
+  return `<div class="alis${vurgu ? ' yeni' : ''}"${gelecek ? ' id="alis-onizleme" role="status"' : ''}><em>${gelecek ? 'Sonraki elde kart alışverişi' : 'Kart alışverişi'}</em><ul>${satir}</ul></div>`;
 }
 function renderEntry358(idx){
   const p = part(), r = roller(p, idx), hd = hedefler(p, idx), isEdit = ui.edit!==null, g = U358, sira = rolSira(r);
@@ -1214,9 +1225,13 @@ function renderEntry358(idx){
       <div class="sayilar" role="group" aria-label="${nm(pid)} kaç el aldı">${sayilar}</div>
     </div>`;
   }).join('');
+  /* 16 el yazılınca, kaydetmeden önce kimin kimden kart alacağı görünür (oyunun son elinde sonraki el yok) */
+  const sonuncu = state.parts.length>=UBS.part && idx===UBS.el-1;
+  const onizleme = !isEdit && !sonuncu && st.rem===0 ? alisListe(kartAlis(ui.counts.map((c,pid) => pid===state.disari ? 0 : c), hd, oyuncular()), true) : '';
   return `${ustSatir(geri, no, 'Kim kaç el aldı?', '<span></span>')}
     <div class="tepsi" aria-hidden="true"><div id="tepsi" class="uc" style="--n:${g.toplam}">${tepsiHtml(g, sira)}</div></div>
     <div class="satirlar">${rows}</div>
+    ${onizleme}
     <div id="kalan"></div>
     ${kaydetBtn(st.rem, kaydetYuzde(g, st), kaydetYazi(g, st))}`;
 }
@@ -1229,7 +1244,7 @@ function saveHand358(){
   const hand = {by:roller(p, idx).sekiz, c};
   if(isEdit) p.hands[idx] = hand; else p.hands.push(hand);
   ui = blankUi(); sekme = isEdit ? 'yazboz' : 'masa';
-  commit(); scrollTop();
+  alisVurgu = !isEdit; commit(); alisVurgu = false; scrollTop();
   if(isEdit) toast(`${idx+1}. el düzeltildi`);
   else if(p.hands.length<UBS.el) toast(`${idx+1}. el kaydedildi. Sıradaki eli ${state.names[roller(p, p.hands.length).sekiz]} dağıtıyor`);
 }
@@ -1781,6 +1796,7 @@ const A = {
     const o = oyuncular(), kalan = o.filter(q => !ui.dokunulan.includes(q));
     if(kalan.length===1) ui.counts[kalan[0]] = Math.max(0, Math.min(UBS.toplam, UBS.toplam - sumOf(o.filter(q => q!==kalan[0]).map(q => ui.counts[q]))));
     render();
+    const on = $('#alis-onizleme'); if(on) try{ on.scrollIntoView({block:'nearest', behavior:'smooth'}); }catch(e){}
   },
   'pick'(el){
     const k = el.dataset.g; ui.pick = k; ui.rifki = null; ui.counts = [0,0,0,0]; ui.dolgu = null;
