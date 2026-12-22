@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- King Yazboz 1.16 · © 2026 Senova Games -->
+<!-- King Yazboz 1.17 · © 2026 Senova Games -->
 <html lang="tr">
 <head>
 <meta charset="utf-8">
@@ -476,6 +476,31 @@ a.btn{text-decoration:none}
 .harita b[role="cell"]{height:38px;display:grid;place-items:center;border-radius:8px;font-size:14px;font-weight:500;font-variant-numeric:tabular-nums;color:#E9EDF8}
 .harita b.kotu{background:rgba(214,42,72,var(--y))} .harita b.iyi{background:rgba(32,168,118,var(--y))} .harita b[role="cell"].cok{font-weight:800;color:#fff}
 .gidis{padding:13px 12px 8px;border-bottom:1px solid var(--hair)} .seg.kay{margin-bottom:10px} .seg.kay .sg{flex:1;padding:0 4px;min-width:0}
+.sd{font-style:normal;font-weight:700;font-size:12.5px;margin-left:6px} .sd.yukari{color:var(--emerald)} .sd.asagi{color:var(--rose)} .sd.yeni{color:var(--gold)}
+.form{display:flex;flex-direction:column}
+.form>div{display:grid;grid-template-columns:minmax(0,1fr) auto 50px;align-items:center;gap:10px;min-height:50px;padding:5px 2px;border-bottom:1px solid var(--hair)}
+.form>div:last-child{border-bottom:0} .form.puansiz>div{grid-template-columns:minmax(0,1fr) auto}
+.form .fk{display:flex;align-items:center;gap:9px;min-width:0}
+.form .fk>span:last-child{display:flex;flex-direction:column;min-width:0;line-height:1.18}
+.form .fk b{font-weight:700;font-size:15.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.form .fk small{font-size:12.5px;font-weight:600;color:var(--gold);white-space:nowrap}
+.form .fy{display:flex;gap:5px}
+.form .mdl{width:25px;height:25px;font-size:12.5px}
+.form .mdl.bos{background:none;box-shadow:inset 0 0 0 1.5px var(--hair)}
+.form .fp{text-align:right;font-weight:700;font-size:16.5px;font-variant-numeric:tabular-nums}
+.harita.hedef>div{grid-template-columns:82px repeat(4,minmax(0,1fr))}
+.harita.hedef b[role="cell"]{height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;line-height:1}
+.harita.hedef b[role="cell"] span{font-size:15px}
+.harita.hedef b[role="cell"] small{font-size:11.5px;font-weight:500;opacity:.8}
+.harita.hedef b.bos{background:rgba(2,5,16,.3);color:var(--text-3)}
+.harita em .rol{width:21px;height:21px;font-size:12px;box-shadow:inset 0 1px 0 rgba(255,255,255,.6)}
+.hnot{margin:9px 2px 0;font-size:12.5px;color:var(--text-2);line-height:1.35}
+.ok2.tac{background:rgba(227,191,107,.13)} .ok2.tac svg{width:27px;height:auto}
+@media (max-width:380px){
+  .form>div{gap:7px;grid-template-columns:minmax(0,1fr) auto 40px} .form .fy{gap:3px}
+  .form .mdl{width:21px;height:21px;font-size:11px} .form .fk{gap:7px} .form .fk .muhur{width:26px;height:26px} .form .fk .muhur b{font-size:12px}
+  .form .fp{font-size:15px} .kbas .dar{display:none}
+}
 .bosgr{display:flex;flex-direction:column;align-items:center;gap:15px;padding:64px 20px 0;text-align:center;font-size:17px;color:var(--text-2)} .bosgr .crown{width:84px;opacity:.5;filter:none}
 
 /* alt menü */
@@ -767,7 +792,7 @@ const GIZLI = '<span class="hid" role="img" aria-label="Gizli"><i></i><i></i><i>
 const DEFAULT_NAMES = ['Baba','Ali','Tosko','Maymun'];
 const KEY = 'king-yazboz-v1';
 const MARK = 'assets/senova-mark.jpg';
-const VERSION = '1.16';
+const VERSION = '1.17';
 const APP_URL = 'https://oguzhan7796-create.github.io/king-yazboz/';
 const DISMISS_KEY = 'king-yazboz-install-dismissed';
 
@@ -2469,7 +2494,7 @@ function egri(p){
 function grafikHtml(id, o){
   const W = ekranEni()-26, H = o.boy || 214, L = 2, R = 32, T = 16, A = 24, n = o.nokta.length-1, tum = o.nokta.flatMap(q => q.v);
   let alt = Math.min(0, ...tum), ust = Math.max(0, ...tum), cizgi = [];
-  if(o.sira){ alt = 4.35; ust = .65; cizgi = o.seri.map((x,i) => i+1); }
+  if(o.sira){ alt = o.seri.length+.35; ust = .65; cizgi = o.seri.map((x,i) => i+1); }
   else {
     const pay = (ust-alt)*.07 || 10; alt -= pay; ust += pay;
     const adim = guzelAdim((ust-alt)/4); for(let v=Math.ceil(alt/adim)*adim; v<=ust; v+=adim) cizgi.push(Math.round(v));
@@ -2531,24 +2556,59 @@ document.addEventListener('keydown', e => {
   if(g && y){ e.preventDefault(); grGez(a.dataset.g, (g.simdi ?? g.n)+y); }
 });
 
+/* oyunda kimler oynadı; 3-5-8 kaydında part puanı oynayan üç kişinin sırasıyladır */
+const oynayan = o => o.oyuncu || o.sira;
+const partDort = (o, pt) => { if(!o.oyuncu) return pt; const t = [0,0,0,0]; o.oyuncu.forEach((pid,k) => { t[pid] = pt[k]; }); return t; };
 /* bütün oyunlar boyunca yarış: toplam puan ya da şampiyonluk tablosundaki sıra */
 function yarisHtml(liste, kk){
   const eski = [...liste].reverse(), kim = [...kk].sort((a,b) => b.oyun-a.oyun).slice(0,4), bos = new Set([0,1,2,3]);
   const seri = kim.map(k => { const c = bos.has(k.pid) ? k.pid : [...bos][0]; bos.delete(c); return {ad:k.ad, key:k.ad.toLocaleLowerCase('tr'), c}; }).sort((a,b) => a.c-b.c);
   const bul = ad => seri.findIndex(s => s.key===ad.toLocaleLowerCase('tr')), sifir = () => seri.map(() => 0);
   const kisa = z => new Date(z).toLocaleDateString('tr-TR', {day:'numeric', month:'short'});
+  /* oyunlar farklı günlerdeyse bölümler gün gün, hepsi aynı günse oyun oyun */
+  const gunlu = new Set(eski.map(o => kisa(o.son))).size>1;
+  /* part sayısı çoğalınca çizgi oyun oyun ilerler, yoksa okunmaz */
+  const oyunOyun = eski.reduce((a,o) => a+o.part.length, 0)>24;
   const toplam = sifir(), yer = seri.map(() => [0,0,0,0]), puan = [{v:sifir(), et:'Başlangıç'}], sira = [], ayrac = [];
-  eski.forEach(o => {
-    ayrac.push({i:puan.length-1, et:kisa(o.son)});
-    o.part.forEach((t,pi) => { o.isim.forEach((ad,pid) => { const s = bul(ad); if(s>=0) toplam[s] += t[pid]; }); puan.push({v:toplam.slice(), et:`${tarih(o.son)}, ${pi+1}. part`}); });
-    o.isim.forEach((ad,pid) => { const s = bul(ad); if(s>=0) yer[s][o.r.place[pid]-1]++; });
+  eski.forEach((o,oi) => {
+    const et = gunlu ? kisa(o.son) : `${oi+1}. oyun`;
+    if(!ayrac.length || ayrac[ayrac.length-1].et!==et) ayrac.push({i:puan.length-1, et});
+    o.part.forEach((pt,pi) => {
+      const t = partDort(o, pt);
+      oynayan(o).forEach(pid => { const s = bul(o.isim[pid]); if(s>=0) toplam[s] += t[pid]; });
+      if(!oyunOyun) puan.push({v:toplam.slice(), et:`${kisa(o.son)}, ${oi+1}. oyun, ${pi+1}. part`});
+    });
+    if(oyunOyun) puan.push({v:toplam.slice(), et:`${kisa(o.son)}, ${oi+1}. oyun sonunda`});
+    oynayan(o).forEach(pid => { const s = bul(o.isim[pid]); if(s>=0) yer[s][o.r.place[pid]-1]++; });
     const d = seri.map((s,i) => i).sort((a,b) => yer[b][0]-yer[a][0] || yer[b][1]-yer[a][1] || yer[b][2]-yer[a][2] || toplam[b]-toplam[a]), r = sifir(); d.forEach((s,i) => { r[s] = i+1; });
-    sira.push({v:r, et:`${tarih(o.son)}, ${sira.length+1}. oyun`});
+    sira.push({v:r, et:`${kisa(o.son)}, ${oi+1}. oyun sonunda`});
   });
-  const siraOlur = sira.length>1, tur = siraOlur ? grTur : 'puan';
+  const siraOlur = sira.length>1, tur = siraOlur ? grTur : 'puan', imza = liste[0].oyuncu ? '358' : 'king';
   const sec = siraOlur ? `<div class="seg" role="group" aria-label="Grafik">${[['puan','Toplam'],['sira','Sıra']].map(([k,ad]) => `<button class="sg" data-act="gr-tur" data-t="${k}" aria-pressed="${tur===k}">${ad}</button>`).join('')}</div>` : '';
-  const o = tur==='sira' ? {seri, nokta:sira, sira:true, boy:196, isaret:[{i:0, et:'1. oyun'}, {i:sira.length-1, et:`${sira.length}. oyun`}]} : {seri, nokta:puan, ...(ayrac.length>1 ? {ayrac} : {isaret:eski[0].part.slice(0,8).map((t,i) => ({i:i+1, et:eski[0].part.length<7 ? `${i+1}. part` : `${i+1}.`}))})};
+  const o = tur==='sira' ? {seri, nokta:sira, sira:true, boy:196, imza, isaret:[{i:0, et:'1. oyun'}, {i:sira.length-1, et:`${sira.length}. oyun`}]}
+    : {seri, nokta:puan, imza, ...(eski.length>1 ? {ayrac} : {isaret:eski[0].part.slice(0,8).map((t,i) => ({i:i+1, et:eski[0].part.length<7 ? `${i+1}. part` : `${i+1}.`}))})};
   return `<section class="kutu"><div class="kbas"><h3 class="gold-text">Puan yarışı</h3>${sec}</div>${grafikHtml('yaris', o)}</section>`;
+}
+/* son oyundan önceki sıralamaya göre kim kaç basamak çıktı ya da indi */
+function siraDegisimi(kk, onceki){
+  if(!onceki) return () => '';
+  const yer = new Map(onceki.map((k,i) => [k.ad.toLocaleLowerCase('tr'), i]));
+  return k => {
+    const i = yer.get(k.ad.toLocaleLowerCase('tr')); if(i===undefined) return '<i class="sd yeni">yeni</i>';
+    const d = i-kk.indexOf(k);
+    return d>0 ? `<i class="sd yukari" aria-label="${d} basamak çıktı">▲${d}</i>` : d<0 ? `<i class="sd asagi" aria-label="${-d} basamak indi">▼${-d}</i>` : '';
+  };
+}
+/* her kişinin son beş oyunu, soldan sağa eskiden yeniye; üst üste kazanan ayrıca yazılır */
+function formHtml(kk, puanli){
+  const kisiler = [...kk].sort((a,b) => a.pid-b.pid);
+  const satir = kisiler.map(k => {
+    const son = k.son.slice(0,5), ilk = k.son.findIndex(x => x.y!==1), seri = ilk<0 ? k.son.length : ilk, top = son.reduce((a,x) => a+x.p, 0);
+    const yuva = Array(5-son.length).fill('<span class="mdl bos"></span>').concat(son.slice().reverse().map(x => `<span class="mdl" data-place="${x.y}">${x.y}</span>`)).join('');
+    return `<div><span class="fk">${muhur(k.pid,'sm',k.ad)}<span><b>${esc(k.ad)}</b>${seri>=2 ? `<small>${seri} oyundur kazanıyor</small>` : ''}</span></span>
+      <span class="fy" role="img" aria-label="${esc(k.ad)}, son oyunlarda: ${son.slice().reverse().map(x => x.y+'.').join(' ')}">${yuva}</span>${puanli ? `<span class="fp ${sgn(top)}">${fmt(top)}</span>` : ''}</div>`;
+  }).join('');
+  return `<section class="kutu"><div class="kbas"><h3 class="gold-text">Form</h3><small>son 5 oyun${puanli ? '<span class="dar"> ve puanı</span>' : ''}</small></div><div class="form${puanli ? '' : ' puansiz'}">${satir}</div></section>`;
 }
 /* kim hangi oyundan part başına ne kadar alıyor; koyu hücre çok demek */
 function haritaHtml(kk){
@@ -2613,30 +2673,30 @@ function kisiOzeti(liste){
   const m = new Map();
   liste.forEach(o => o.isim.forEach((ad,pid) => {
     const key = ad.toLocaleLowerCase('tr');
-    if(!m.has(key)) m.set(key, {ad, pid, oyun:0, yer:[0,0,0,0], rifki:0, kiz:0, iyi:-Infinity, kotu:Infinity, partSay:0, adet:Object.fromEntries(GAMES.map(g => [g.k, 0]))});
+    if(!m.has(key)) m.set(key, {ad, pid, oyun:0, yer:[0,0,0,0], rifki:0, kiz:0, iyi:-Infinity, kotu:Infinity, partSay:0, son:[], adet:Object.fromEntries(GAMES.map(g => [g.k, 0]))});
     const k = m.get(key);
-    k.oyun++; k.yer[o.r.place[pid]-1]++; k.rifki += o.adet.rifki[pid]; k.kiz += o.adet.kiz[pid]; k.partSay += o.part.length; GAMES.forEach(g => { k.adet[g.k] += o.adet[g.k][pid]; });
+    k.oyun++; k.yer[o.r.place[pid]-1]++; k.son.push({y:o.r.place[pid], p:o.r.pts[pid]}); k.rifki += o.adet.rifki[pid]; k.kiz += o.adet.kiz[pid]; k.partSay += o.part.length; GAMES.forEach(g => { k.adet[g.k] += o.adet[g.k][pid]; });
     o.part.forEach(t => { k.iyi = Math.max(k.iyi, t[pid]); k.kotu = Math.min(k.kotu, t[pid]); });
   }));
   return [...m.values()].sort((a,b) => b.yer[0]-a.yer[0] || b.yer[1]-a.yer[1] || b.yer[2]-a.yer[2] || a.oyun-b.oyun);
 }
 function renderGecmis(){
   const king = gecmisListe(), uc = gecmisListe358(), p = part();
-  const tur = !uc.length ? 'king' : gecmisTur || (is358() || !king.length ? '358' : 'king');
+  const tur = !uc.length ? 'king' : gecmisTur || (!king.length ? '358' : state.phase==='playing' ? (is358() ? '358' : 'king') : uc[0].son>=king[0].son ? '358' : 'king');
   const liste = tur==='358' ? uc : king, n = liste.length;
   const sira = state.phase==='playing' && p.hands.length<elSay() ? siraBar(p, p.hands.length) : '';
   const sec = uc.length ? `<div class="seg tam" role="group" aria-label="Oyun">${[['king','King'],['358','3-5-8']].map(([k,ad]) => `<button class="sg" data-act="gecmis-tur" data-t="${k}" aria-pressed="${tur===k}">${ad}</button>`).join('')}</div>` : '';
   const bas = `${header('Geçmiş', n ? `${n} oyun` : 'Biten oyunlar')}${sira}${sec}`;
   if(!n) return `${bas}<div class="bosgr"><div class="crown" aria-hidden="true">${TAC_SVG}</div><p class="bosluk" style="padding:0">${gecmisAliniyor ? 'Yükleniyor' : gecmisHata ? 'Bağlantı kurulamadı' : 'Henüz biten oyun yok'}</p></div>${navHtml()}`;
   if(tur==='358') return renderGecmis358(bas, liste);
-  const kk = kisiOzeti(liste), ilk = kk.filter(k => k.yer.join()===kk[0].yer.join()), lider = adlar(ilk);
+  const kk = kisiOzeti(liste), ilk = kk.filter(k => k.yer.join()===kk[0].yer.join()), lider = adlar(ilk), deg = siraDegisimi(kk, liste.length>1 ? kisiOzeti(liste.slice(1)) : null);
   const hero = `<section class="lider"><div class="crown" aria-hidden="true">${TAC_SVG}</div>
       <div class="muhurler">${ilk.map(k => muhur(k.pid,'lg',k.ad)).join('')}</div>
       <div class="winner gold-text" style="font-size:${Math.max(20, boy(lider, 38, ekranEni()-30))}px">${esc(lider)}</div>
       <p class="final-sub">${kk[0].yer[0]} kez galip</p></section>`;
   const tablo = `<div class="tablewrap"><table class="yt md">
     <thead><tr><th>Oyuncu</th>${[1,2,3,4].map(y => `<th><span class="mdl" data-place="${y}">${y}</span></th>`).join('')}</tr></thead>
-    <tbody>${kk.map(k => `<tr><td><div class="gcell">${muhur(k.pid,'sm',k.ad)}<span class="gtx"><span class="gn">${esc(k.ad)}</span><span class="by">${k.oyun} oyun</span></span></div></td>${k.yer.map(y => `<td>${y || '<span class="z">0</span>'}</td>`).join('')}</tr>`).join('')}</tbody>
+    <tbody>${kk.map(k => `<tr><td><div class="gcell">${muhur(k.pid,'sm',k.ad)}<span class="gtx"><span class="gn">${esc(k.ad)}</span><span class="by">${k.oyun} oyun${deg(k)}</span></span></div></td>${k.yer.map(y => `<td>${y || '<span class="z">0</span>'}</td>`).join('')}</tr>`).join('')}</tbody>
   </table></div>`;
   const rekor = (art, baslik, alan, sec, yaz) => {
     const d = sec(...kk.map(k => k[alan])); if(!isFinite(d) || d===0) return '';
@@ -2645,7 +2705,7 @@ function renderGecmis(){
   const rekorlar = [rekor(ART.rifki, 'En çok rıfkı', 'rifki', Math.max, d => `${d} kez`), rekor(ART.kiz, 'En çok kız', 'kiz', Math.max, d => `${d} kız`),
     rekor('<span class="ok2 yukari">▲</span>', 'En iyi part', 'iyi', Math.max, d => `<i class="${sgn(d)}">${fmt(d)}</i>`), rekor('<span class="ok2 asagi">▼</span>', 'En kötü part', 'kotu', Math.min, d => `<i class="${sgn(d)}">${fmt(d)}</i>`)].join('');
   return `${bas}${hero}${tablo}
-    ${yarisHtml(liste, kk)}${haritaHtml(kk)}
+    ${formHtml(kk, false)}${yarisHtml(liste, kk)}${haritaHtml(kk)}
     ${rekorlar ? `<h3 class="baslik gold-text">Rekorlar</h3><div class="rekorlar">${rekorlar}</div>` : ''}
     <h3 class="baslik gold-text">Oyunlar</h3>
     ${gecmisHata ? '<p class="next-note">Bağlantı yok, bu telefondaki liste gösteriliyor</p>' : ''}
@@ -2666,27 +2726,76 @@ function oyunSatiri(o){
     </button>${ic}</article>`;
 }
 
-/* 3-5-8 geçmişi: kim kaç kez kaçıncı oldu, toplam puanı ne */
+/* 3-5-8 geçmişi: kim kaç kez kaçıncı oldu, toplam puanı, son oyunları ve rekorları */
 function kisiOzeti358(liste){
   const m = new Map();
   liste.forEach(o => o.oyuncu.forEach(pid => {
     const ad = o.isim[pid], key = ad.toLocaleLowerCase('tr');
-    if(!m.has(key)) m.set(key, {ad, pid, oyun:0, yer:[0,0,0], toplam:0});
-    const k = m.get(key); k.oyun++; k.yer[o.r.place[pid]-1]++; k.toplam += o.r.toplam[pid];
+    if(!m.has(key)) m.set(key, {ad, pid, oyun:0, yer:[0,0,0], toplam:0, son:[], iyi:-Infinity, kotu:Infinity, enCok:-Infinity, enSeri:0});
+    const k = m.get(key), t = o.r.toplam[pid];
+    k.oyun++; k.yer[o.r.place[pid]-1]++; k.toplam += t; k.son.push({y:o.r.place[pid], p:t});
+    k.iyi = Math.max(k.iyi, t); k.kotu = Math.min(k.kotu, t);
+    (o.el || []).forEach(e => elCoz358(e, o.oyuncu).forEach(h => { k.enCok = Math.max(k.enCok, h.c[pid]); }));
   }));
+  /* en uzun galibiyet serisi, eskiden yeniye */
+  m.forEach(k => { let n = 0; k.son.slice().reverse().forEach(x => { n = x.y===1 ? n+1 : 0; k.enSeri = Math.max(k.enSeri, n); }); });
   return [...m.values()].sort((a,b) => b.yer[0]-a.yer[0] || b.yer[1]-a.yer[1] || b.yer[2]-a.yer[2] || b.toplam-a.toplam);
 }
+/* hedef tutturma: 8, 5 ya da 3 el alması gerekirken kaç elde tuttu; altında el başına kaç el fazla ya da eksik */
+function hedefHtml(liste, kk){
+  const m = new Map(), HD = [8,5,3], anah = ad => ad.toLocaleLowerCase('tr');
+  liste.forEach(o => (o.el || []).forEach(e => {
+    const sanal = {seats:o.sira, disari:o.sira.find(pid => !o.oyuncu.includes(pid))}, p = {starter:+e[0], hands:elCoz358(e, o.oyuncu)};
+    p.hands.forEach((h,i) => {
+      const hd = hedefler(p, i, sanal);
+      o.oyuncu.forEach(pid => {
+        const a = anah(o.isim[pid]); if(!m.has(a)) m.set(a, {n:[0,0,0], tut:[0,0,0], fark:[0,0,0]});
+        const s = m.get(a), j = HD.indexOf(hd[pid]);
+        s.n[j]++; s.fark[j] += h.c[pid]-hd[pid]; if(h.c[pid]>=hd[pid]) s.tut[j]++;
+      });
+    });
+  }));
+  const kisiler = kk.filter(k => m.has(anah(k.ad))).sort((a,b) => a.pid-b.pid);
+  if(!kisiler.length) return '';
+  const top = a => a.reduce((x,y) => x+y, 0);
+  const sutun = [-1,0,1,2].map(j => {
+    const d = kisiler.map(k => { const s = m.get(anah(k.ad)), n = j<0 ? top(s.n) : s.n[j]; return n ? {y:(j<0 ? top(s.tut) : s.tut[j])/n, f:(j<0 ? top(s.fark) : s.fark[j])/n} : null; });
+    const v = d.filter(Boolean).map(x => Math.round(x.y*100));
+    return {j, d, az:Math.min(...v), cok:Math.max(...v)};
+  });
+  const ort = f => { const r = Math.round(f*10)/10; return (r>0 ? '+' : r<0 ? '−' : '')+Math.abs(r).toLocaleString('tr-TR', {minimumFractionDigits:1, maximumFractionDigits:1}); };
+  const bas = s => s.j<0 ? 'Genel' : `<span class="rol r${HD[s.j]}">${HD[s.j]}</span>`;
+  return `<section class="kutu"><div class="kbas"><h3 class="gold-text">Hedef tutturma</h3><small class="dar">tuttuğu ellerin oranı</small></div>
+    <div class="harita hedef" role="table" aria-label="Hedef tutturma oranı">
+      <div role="row"><span role="columnheader"></span>${sutun.map(s => `<em role="columnheader" aria-label="${s.j<0 ? 'Genel' : HD[s.j]+' el alması gerekirken'}">${bas(s)}</em>`).join('')}</div>
+      ${kisiler.map((k,i) => `<div role="row"><span role="rowheader">${muhur(k.pid,'xs',k.ad)}<i>${esc(k.ad)}</i></span>${sutun.map(s => {
+        const x = s.d[i]; if(!x) return '<b role="cell" class="bos">–</b>';
+        const y = Math.round(x.y*100), a = s.cok>s.az ? (y-s.az)/(s.cok-s.az) : .35;
+        return `<b role="cell" class="iyi${s.cok>s.az && y===s.cok ? ' cok' : ''}" style="--y:${(.07+.63*a).toFixed(2)}"><span>%${y}</span><small>${ort(x.f)}</small></b>`; }).join('')}</div>`).join('')}
+    </div>
+    <p class="hnot">Rakamın altındaki sayı, el başına hedefinden kaç el fazla ya da eksik aldığı.</p></section>`;
+}
 function renderGecmis358(bas, liste){
-  const kk = kisiOzeti358(liste), ilk = kk.filter(k => k.yer.join()===kk[0].yer.join()), lider = adlar(ilk);
+  const kk = kisiOzeti358(liste), ilk = kk.filter(k => k.yer.join()===kk[0].yer.join()), lider = adlar(ilk), deg = siraDegisimi(kk, liste.length>1 ? kisiOzeti358(liste.slice(1)) : null);
   const hero = `<section class="lider"><div class="crown" aria-hidden="true">${TAC_SVG}</div>
       <div class="muhurler">${ilk.map(k => muhur(k.pid,'lg',k.ad)).join('')}</div>
       <div class="winner gold-text" style="font-size:${Math.max(20, boy(lider, 38, ekranEni()-30))}px">${esc(lider)}</div>
       <p class="final-sub">3-5-8 · ${kk[0].yer[0]} kez galip</p></section>`;
   const tablo = `<div class="tablewrap"><table class="yt md">
     <thead><tr><th>Oyuncu</th>${[1,2,3].map(y => `<th><span class="mdl" data-place="${y}">${y}</span></th>`).join('')}<th>Puan</th></tr></thead>
-    <tbody>${kk.map(k => `<tr><td><div class="gcell">${muhur(k.pid,'sm',k.ad)}<span class="gtx"><span class="gn">${esc(k.ad)}</span><span class="by">${k.oyun} oyun</span></span></div></td>${k.yer.map(y => `<td>${y || '<span class="z">0</span>'}</td>`).join('')}<td class="${sgn(k.toplam)}">${fmt(k.toplam)}</td></tr>`).join('')}</tbody>
+    <tbody>${kk.map(k => `<tr><td><div class="gcell">${muhur(k.pid,'sm',k.ad)}<span class="gtx"><span class="gn">${esc(k.ad)}</span><span class="by">${k.oyun} oyun${deg(k)}</span></span></div></td>${k.yer.map(y => `<td>${y || '<span class="z">0</span>'}</td>`).join('')}<td class="${sgn(k.toplam)}">${fmt(k.toplam)}</td></tr>`).join('')}</tbody>
   </table></div>`;
+  const rekor = (art, baslik, alan, sec, yaz, en = 1) => {
+    const d = sec(...kk.map(k => k[alan])); if(!isFinite(d) || Math.abs(d)<en) return '';
+    return `<div class="rk2">${art}<span><small>${baslik}</small><b>${esc(adlar(kk.filter(k => k[alan]===d)))}</b><em>${yaz(d)}</em></span></div>`;
+  };
+  const rekorlar = [rekor('<span class="ok2 yukari">▲</span>', 'En iyi oyun', 'iyi', Math.max, d => `<i class="${sgn(d)}">${fmt(d)}</i>`),
+    rekor('<span class="ok2 asagi">▼</span>', 'En kötü oyun', 'kotu', Math.min, d => `<i class="${sgn(d)}">${fmt(d)}</i>`),
+    rekor(`<span class="ok2 tac">${TAC_SVG}</span>`, 'En uzun seri', 'enSeri', Math.max, d => `${d} oyun üst üste`, 2),
+    rekor(ART.el, 'Bir elde en çok', 'enCok', Math.max, d => `${d} el`)].join('');
   return `${bas}${hero}${tablo}
+    ${formHtml(kk, true)}${yarisHtml(liste, kk)}${hedefHtml(liste, kk)}
+    ${rekorlar ? `<h3 class="baslik gold-text">Rekorlar</h3><div class="rekorlar">${rekorlar}</div>` : ''}
     <h3 class="baslik gold-text">Oyunlar</h3>
     ${gecmisHata ? '<p class="next-note">Bağlantı yok, bu telefondaki liste gösteriliyor</p>' : ''}
     <div class="oyunlist">${liste.map(oyunSatiri358).join('')}</div>${navHtml()}`;
