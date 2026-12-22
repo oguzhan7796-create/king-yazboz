@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- King Yazboz 1.18 · © 2026 Senova Games -->
+<!-- King Yazboz 1.19 · © 2026 Senova Games -->
 <html lang="tr">
 <head>
 <meta charset="utf-8">
@@ -792,7 +792,7 @@ const GIZLI = '<span class="hid" role="img" aria-label="Gizli"><i></i><i></i><i>
 const DEFAULT_NAMES = ['Baba','Ali','Tosko','Maymun'];
 const KEY = 'king-yazboz-v1';
 const MARK = 'assets/senova-mark.jpg';
-const VERSION = '1.18';
+const VERSION = '1.19';
 const APP_URL = 'https://oguzhan7796-create.github.io/king-yazboz/';
 const DISMISS_KEY = 'king-yazboz-install-dismissed';
 
@@ -1697,6 +1697,7 @@ function menuHtml(){
     <button class="mi" data-act="rename"><span class="mt">İsimleri değiştir</span><span class="md">${state.seats.map(nm).join(', ')}</span></button>
     ${playing ? `<button class="mi" data-act="ask-finish" ${cc?'':'disabled'}><span class="mt">Oyunu bitir</span><span class="md">${cc ? `${cc} part bitti` : 'Henüz biten part yok'}</span></button>` : ''}
     ${state.phase!=='setup' ? `<button class="mi" data-act="ask-new"><span class="mt">Yeni oyun</span><span class="md">${playing && cc ? 'Biten partlar geçmişe yazılır' : gecmis.kayit[state.id] ? 'Bu oyun geçmişte kalır' : 'Skorlar silinir, isimler kalır'}</span></button>` : ''}
+    ${gecmisEksigi() ? `<button class="mi" data-act="gecmise-yaz"><span class="mt">Bu oyunu geçmişe yaz</span><span class="md">${gecmisEksigi()}</span></button>` : ''}
     ${ekranSatiri()}
     <button class="mi" data-act="install"><span class="mt">Telefona yükle</span><span class="md">${isStandalone() ? 'Bu cihazda yüklü' : 'iPhone ve Android'}</span></button>
     <button class="mi danger" data-act="ask-reset"><span class="mt">Her şeyi sıfırla</span><span class="md">Skorlar, isimler ve oturma sırası ilk haline döner</span></button>
@@ -1944,6 +1945,33 @@ const A = {
     delete gecmis.kayit[id]; gecmis.giden = gecmis.giden.filter(x => x!==id);
     if(!gecmis.silinen.includes(id)) gecmis.silinen = [...gecmis.silinen, id].slice(-200);
     gecmisSurum++; gecmisSakla(); gecmisCiz(); toast('Oyun geçmişten silindi');
+  },
+  /* geçmişe gitmemiş oyunu elle gönderir; aynı oyunu başka telefon kaydetmişse geçmişte olmayan partlar ayrı oyun olur */
+  async 'gecmise-yaz'(){
+    ui.sheet = null; render();
+    if(izleme || embedded) return;
+    const d = state;
+    if(!KIMLIK_DESEN.test(d.id || '')){ d.id = yeniId(); saveLocal(); }
+    const veri = gecmisVerisi(d); if(!veri){ toast('Bu oyunda biten part yok', 'bad'); return; }
+    gecmis.silinen = gecmis.silinen.filter(x => x!==d.id);
+    toast('Geçmişe yazılıyor');
+    let r = 'hata', yazilan = veri, mesaj = `${veri.part.length} part geçmişe yazıldı`;
+    try{ r = await kayitIste('PUT', d.id, veri); }catch(e){}
+    if(r==='ret'){
+      await gecmisGetir(true);
+      const k = gecmis.kayit[d.id], once = k ? k.veri.part.map(String) : [], bu = veri.part.map(String);
+      const ortak = once.length<=bu.length && once.every((x,i) => x===bu[i]) ? once.length : 0;
+      if(ortak===bu.length){ render(); toast('Bu oyun zaten geçmişte'); return; }
+      d.gecmisten = (Math.trunc(Number(d.gecmisten)) || 0)+ortak; d.id = yeniId(); saveLocal();
+      yazilan = gecmisVerisi(d);
+      try{ r = await kayitIste('PUT', d.id, yazilan); }catch(e){ r = 'hata'; }
+      mesaj = ortak ? `İlk ${ortak} part zaten geçmişteydi, kalan ${yazilan.part.length} part ayrı oyun olarak yazıldı`
+        : `Bu oyunun kaydı başka telefondaydı, ${yazilan.part.length} part ayrı oyun olarak yazıldı`;
+    }
+    if(r!=='tamam'){ toast(r==='ret' ? 'Geçmişe yazılamadı' : 'Bağlantı kurulamadı, internet gelince tekrar dene', 'bad'); return; }
+    gecmis.kayit[d.id] = {zaman:Date.now(), sahip:kimlik.uid, veri:yazilan};
+    gecmis.giden = gecmis.giden.filter(x => x!==d.id);
+    gecmisSurum++; gecmisSakla(); render(); toast(mesaj);
   },
   'ekran'(){ ekranAcik = !ekranAcik; try{ localStorage.setItem(EKRAN_KEY, ekranAcik ? '1' : '0'); }catch(e){} render(); },
   'ask-new'(){
@@ -2411,19 +2439,28 @@ function yarimKurtar(){
   if(Date.now()-(d.updatedAt || 0) < BAYAT_MS) return;
   const k = gecmis.kayit[d.id];
   if(k && kimlik && k.sahip && k.sahip!==kimlik.uid) return;   /* oyunu başka telefon bitirip kaydetmiş */
-  const n = d.parts.filter(p => p.hands.length===elSay(d)).length; if(!n) return;
+  const v = gecmisVerisi(d); if(!v) return; const n = v.part.length;
   const once = JSON.stringify(k ? k.veri.part : null);
   gecmiseYaz(true, d);
   const sonra = gecmis.kayit[d.id];
   if(sonra && JSON.stringify(sonra.veri.part)!==once) toast(`Yarım kalan oyunun ${n} partı geçmişe yazıldı`);
 }
+function gecmisEksigi(){
+  if(embedded || izleme || state.phase==='setup') return '';
+  if(state.phase==='playing' && Date.now()-(state.updatedAt || 0) < BAYAT_MS) return '';
+  const v = gecmisVerisi(state); if(!v) return '';
+  const k = gecmis.kayit[state.id]; if(!k) return `${v.part.length} part geçmişte yok`;
+  const once = k.veri.part.map(String), bu = v.part.map(String);
+  if(bu.length<=once.length && bu.every((x,i) => x===once[i])) return '';   /* geçmişteki aynısı ya da daha yenisi */
+  return `Geçmişte ${once.length} part var, bu telefonda ${bu.length}`;
+}
 function gecmisSakla(){ try{ localStorage.setItem(GECMIS_KEY, JSON.stringify(gecmis)); }catch(e){} }
 
-/* oyun bitince çağrılır; aynı oyun uzatılıp yeniden bitirilirse kayıt yenilenir */
-function gecmiseYaz(yeniden, d = state){
-  const cps = d.parts.filter(p => p.hands.length===elSay(d)), id = d.id;
-  if((izleme && d===state) || !cps.length || !KIMLIK_DESEN.test(id || '')) return;
-  if(!yeniden && !gecmis.kayit[id]) return;   /* silinmiş oyunu geri getirme */
+/* geçmişe giden özet: yalnızca biten partlar; biten part yoksa null.
+   gecmisten: başka telefonun kaydında zaten olan baştaki part sayısı, bunlar yeniden yazılmaz */
+function gecmisVerisi(d){
+  const cps = d.parts.filter(p => p.hands.length===elSay(d)).slice(Math.max(0, Math.trunc(Number(d.gecmisten)) || 0));
+  if(!cps.length) return null;
   let veri;
   if(is358(d)){
     const o = oyuncular(d);
@@ -2435,6 +2472,14 @@ function gecmiseYaz(yeniden, d = state){
     veri = {v:1, son:d.updatedAt || Date.now(), isim:d.names.slice(), sira:d.seats.slice(), part:cps.map(partTotals).slice(-130), adet, el:cps.map(elYaz)};
     if(JSON.stringify(veri).length>3700) delete veri.el;   /* çok uzun oyunda yalnızca part puanları */
   }
+  return veri;
+}
+/* oyun bitince çağrılır; aynı oyun uzatılıp yeniden bitirilirse kayıt yenilenir */
+function gecmiseYaz(yeniden, d = state){
+  const id = d.id;
+  if((izleme && d===state) || !KIMLIK_DESEN.test(id || '')) return;
+  if(!yeniden && !gecmis.kayit[id]) return;   /* silinmiş oyunu geri getirme */
+  const veri = gecmisVerisi(d); if(!veri) return;
   const ozu = v => JSON.stringify({...v, son:0}), eski = gecmis.kayit[id];
   if(eski && ozu(eski.veri)===ozu(veri)) return;
   gecmis.kayit[id] = {zaman:Date.now(), sahip:kimlik ? kimlik.uid : '', veri};
@@ -2456,18 +2501,19 @@ async function kayitIste(yontem, id, veri){
 async function gecmisGonder(){
   if(embedded || gecmisYolda || !gecmis.giden.length) return;
   gecmisYolda = true; clearTimeout(gecmisTekrar);
-  let hata = false;
+  let hata = false, reddedildi = false;
   while(gecmis.giden.length){
     const id = gecmis.giden[0], k = gecmis.kayit[id], veri = k && k.veri;
     let r = 'hata'; try{ r = veri ? await kayitIste('PUT', id, veri) : 'tamam'; }catch(e){}
     if(r==='hata'){ hata = true; break; }
+    if(r==='ret') reddedildi = true;
     const simdi = gecmis.kayit[id];
     if(r==='tamam' && simdi){ simdi.sahip = kimlik.uid; if(simdi.veri!==veri) continue; }   /* gönderirken değişti */
     gecmis.giden = gecmis.giden.filter(x => x!==id); gecmisSurum++; gecmisSakla();
   }
   gecmisYolda = false;
   if(hata) gecmisTekrar = setTimeout(gecmisGonder, 20000);
-  gecmisCiz();
+  if(reddedildi) gecmisGetir(true); else gecmisCiz();
 }
 async function gecmisGetir(zorla){
   if(embedded || gecmisAliniyor || (!zorla && Date.now()-gecmisZaman<15000)) return;
