@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- King Yazboz 1.17 · © 2026 Senova Games -->
+<!-- King Yazboz 1.18 · © 2026 Senova Games -->
 <html lang="tr">
 <head>
 <meta charset="utf-8">
@@ -792,7 +792,7 @@ const GIZLI = '<span class="hid" role="img" aria-label="Gizli"><i></i><i></i><i>
 const DEFAULT_NAMES = ['Baba','Ali','Tosko','Maymun'];
 const KEY = 'king-yazboz-v1';
 const MARK = 'assets/senova-mark.jpg';
-const VERSION = '1.17';
+const VERSION = '1.18';
 const APP_URL = 'https://oguzhan7796-create.github.io/king-yazboz/';
 const DISMISS_KEY = 'king-yazboz-install-dismissed';
 
@@ -1942,6 +1942,7 @@ const A = {
     if(!embedded){ try{ r = await kayitIste('DELETE', id); }catch(e){ r = yerelde ? 'tamam' : 'hata'; } }
     if(r!=='tamam'){ toast(r==='ret' ? 'Bu oyunu yalnızca kaydeden telefon silebilir' : 'Bağlantı kurulamadı', 'bad'); return; }
     delete gecmis.kayit[id]; gecmis.giden = gecmis.giden.filter(x => x!==id);
+    if(!gecmis.silinen.includes(id)) gecmis.silinen = [...gecmis.silinen, id].slice(-200);
     gecmisSurum++; gecmisSakla(); gecmisCiz(); toast('Oyun geçmişten silindi');
   },
   'ekran'(){ ekranAcik = !ekranAcik; try{ localStorage.setItem(EKRAN_KEY, ekranAcik ? '1' : '0'); }catch(e){} render(); },
@@ -1954,10 +1955,10 @@ const A = {
     state = yeniKurulum(state); ui = blankUi(); sekme = 'masa'; kisi = null; commit(); scrollTop();
   },
   'ask-reset'(){
-    ui.sheet = {type:'confirm', title:'Her şey sıfırlansın mı?', body:'Tüm skorlar silinir. İsimler Baba, Ali, Tosko, Maymun ve oturma sırası ilk haline döner. Bu geri alınamaz. Geçmiş oyunlar kalır.'+canliUyari(), yes:'Sıfırla', act:'do-reset', danger:true};
+    ui.sheet = {type:'confirm', title:'Her şey sıfırlansın mı?', body:'Tüm skorlar silinir. İsimler Baba, Ali, Tosko, Maymun ve oturma sırası ilk haline döner. Bu geri alınamaz. Biten partlar geçmişe yazılır, geçmiş oyunlar kalır.'+canliUyari(), yes:'Sıfırla', act:'do-reset', danger:true};
     render();
   },
-  'do-reset'(){ state = fresh(); ui = blankUi(); sekme = 'masa'; kisi = null; commit(); scrollTop(); toast('Her şey sıfırlandı'); },
+  'do-reset'(){ if(state.phase==='playing') gecmiseYaz(true); state = fresh(); ui = blankUi(); sekme = 'masa'; kisi = null; commit(); scrollTop(); toast('Her şey sıfırlandı'); },
   'izle-yeni'(){
     if(kendiOyunu()){ izlemeyiBirak(); scrollTop(); return; }
     const son = state;
@@ -1969,7 +1970,7 @@ const A = {
   'canliya-don'(){ ayri = false; ui.sheet = null; if(canli && canli.acik) izle(); },
   'ask-devral'(){
     ui.sheet = {type:'confirm', title:'Düzenleme bu telefona geçsin mi?', yes:'Devral', act:'do-devral',
-      body:'Oyunu bundan sonra bu telefon düzenler, başlatan telefon izler.'+(kendiOyunu() ? ' Bu telefonda yarım kalan oyun silinir.' : '')};
+      body:'Oyunu bundan sonra bu telefon düzenler, başlatan telefon izler.'+(kendiOyunu() ? ' Bu telefonda yarım kalan oyunun biten partları geçmişe yazılır.' : '')};
     render();
   },
   async 'paylas'(){
@@ -1988,7 +1989,7 @@ const A = {
     const durum = kopya(canli.durum), secim = canli.secim; durum.updatedAt = Date.now();
     let r = 'hata';
     try{ r = await yaz(() => ({durum, secim})); }catch(e){}
-    if(r==='tamam'){ yoneticiOl(durum, secim); toast('Artık bu telefon düzenliyor'); }
+    if(r==='tamam'){ if(kendiOyunu()) gecmiseYaz(true, yerel); yoneticiOl(durum, secim); toast('Artık bu telefon düzenliyor'); }
     else { if(r==='ret') await tazele(); toast(r==='ret' ? 'Düzenleme başka telefonda' : 'Bağlantı kurulamadı', 'bad'); }
   },
   'install'(){ ui.sheet = {type:'install'}; render(); },
@@ -2342,7 +2343,7 @@ function canliBaslat(){
   try{ const k = JSON.parse(localStorage.getItem(KIMLIK_KEY)); if(k && k.uid && k.r) kimlik = {uid:k.uid, r:k.r, t:null, son:0}; }catch(e){}
   afterSave = yayinla;
   baglan();
-  document.addEventListener('visibilitychange', () => { if(document.hidden) birak(); else { baglan(); if(sekme==='gecmis') gecmisGetir(); } });
+  document.addEventListener('visibilitychange', () => { if(document.hidden) birak(); else { baglan(); yarimKurtar(); if(sekme==='gecmis') gecmisGetir(); } });
   window.addEventListener('pagehide', birak);
   window.addEventListener('pageshow', baglan);
   window.addEventListener('online', () => { if(akis && kopuk) birak(); baglan(); gonder(); gecmisGonder(); });
@@ -2354,7 +2355,7 @@ function canliBaslat(){
    İnternet yoksa bekler; kaydı yalnızca gönderen telefon silebilir. */
 const GECMIS_DB = DB+'/gecmis', GECMIS_KEY = 'king-yazboz-gecmis', GECMIS_EN_COK = 500;
 const KIMLIK_DESEN = /^[a-f0-9]{16}$/;
-let gecmis = {kayit:{}, giden:[]};
+let gecmis = {kayit:{}, giden:[], silinen:[]};
 let gecmisZaman = 0, gecmisSurum = 0, gecmisAliniyor = false, gecmisHata = false, gecmisYolda = false, gecmisTekrar = null;
 let acikOyun = null, silinecek = null;
 
@@ -2399,7 +2400,22 @@ function gecmisOku(){
     const g = JSON.parse(localStorage.getItem(GECMIS_KEY)); if(!g || !g.kayit) return;
     Object.keys(g.kayit).forEach(id => { const k = temizKayit(id, g.kayit[id]); if(k) gecmis.kayit[id] = k; });
     gecmis.giden = (g.giden || []).filter(id => gecmis.kayit[id]);
+    gecmis.silinen = (Array.isArray(g.silinen) ? g.silinen : []).filter(id => KIMLIK_DESEN.test(id)).slice(-200);
   }catch(e){}
+}
+/* bu telefonda yarım kalıp 3 saattir dokunulmayan oyunun biten partları geçmişe gider */
+function yarimKurtar(){
+  if(embedded) return;
+  const d = izleme ? yerel : state;
+  if(!d || d.phase!=='playing' || !KIMLIK_DESEN.test(d.id || '') || gecmis.silinen.includes(d.id)) return;
+  if(Date.now()-(d.updatedAt || 0) < BAYAT_MS) return;
+  const k = gecmis.kayit[d.id];
+  if(k && kimlik && k.sahip && k.sahip!==kimlik.uid) return;   /* oyunu başka telefon bitirip kaydetmiş */
+  const n = d.parts.filter(p => p.hands.length===elSay(d)).length; if(!n) return;
+  const once = JSON.stringify(k ? k.veri.part : null);
+  gecmiseYaz(true, d);
+  const sonra = gecmis.kayit[d.id];
+  if(sonra && JSON.stringify(sonra.veri.part)!==once) toast(`Yarım kalan oyunun ${n} partı geçmişe yazıldı`);
 }
 function gecmisSakla(){ try{ localStorage.setItem(GECMIS_KEY, JSON.stringify(gecmis)); }catch(e){} }
 
@@ -2914,6 +2930,7 @@ function boot(data){
   canliBaslat();
   ekranBaslat();
   surumBaslat();
+  yarimKurtar();
   gecmisGonder();
 }
 boot({});
